@@ -13,14 +13,21 @@ const { title = siteCopy.defaultTitle, description = siteCopy.defaultDescription
   </head>
   <body>
     <header class="site-header">
-      <a class="wordmark" href={`${import.meta.env.BASE_URL}`}>{siteCopy.siteName}</a>
+      <div class="brand">
+        <a class="wordmark" href={`${import.meta.env.BASE_URL}`}>{siteCopy.siteName}</a>
+        <span class="brand-rule" aria-hidden="true"></span>
+        <a class="github" href={siteCopy.github.url} target="_blank" rel="noopener noreferrer" aria-label={`${siteCopy.github.handle} on GitHub`}>
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>{siteCopy.github.handle}</span>
+        </a>
+      </div>
       <nav aria-label="Primary navigation">
         <a href={`${import.meta.env.BASE_URL}blogs/`}>{siteCopy.navigation.posts}</a>
       </nav>
     </header>
     <main><slot /></main>
     <footer class="site-footer">
-      <span>{siteCopy.siteName}</span>
+      <span>© {new Date().getFullYear()}</span>
       <span>{siteCopy.footer.label}</span>
     </footer>
   </body>
@@ -35,9 +42,13 @@ const { title = siteCopy.defaultTitle, description = siteCopy.defaultDescription
   .site-header, .site-footer { width: min(920px, calc(100% - 48px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
   .site-header { padding: 26px 0; border-bottom: 1px solid var(--line); }
   .wordmark { color: var(--ink); font-weight: 700; font-size: .82rem; text-decoration: none; letter-spacing: .16em; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand-rule { width: 1px; height: 12px; background: var(--line); }
+  .github { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: .65rem var(--mono); letter-spacing: .04em; text-decoration: none; transition: color .2s; }
+  .github:hover, .github:focus-visible { color: var(--accent); }
   nav { display: flex; gap: 25px; font: 500 .68rem var(--mono); text-transform: uppercase; letter-spacing: .05em; }
   nav a { text-decoration: none; }
   nav a:hover { color: var(--accent); }
   .site-footer { padding: 42px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font: .65rem var(--mono); text-transform: uppercase; letter-spacing: .04em; }
-  @media (max-width: 640px) { .site-header, .site-footer { width: min(100% - 32px, 920px); } .site-footer { display: block; line-height: 1.8; } nav { gap: 14px; } }
+  @media (max-width: 640px) { .site-header, .site-footer { width: min(100% - 32px, 920px); } .site-footer { display: block; line-height: 1.8; } nav { gap: 14px; } .brand { gap: 12px; } .github span { display: none; } }
 </style>

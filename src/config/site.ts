@@ -3,6 +3,7 @@ export const siteCopy = {
   defaultTitle: 'RAMPART',
   defaultDescription: 'A digital garden for building a career in cybersecurity through hands-on work, research, and reflection.',
   navigation: { posts: 'Posts' },
+  github: { handle: 'jdrudev', url: 'https://github.com/jdrudev' },
   footer: { label: 'jdru.dev' },
   home: {
     eyebrow: 'Home Lab / Research / HTB / Findings',
