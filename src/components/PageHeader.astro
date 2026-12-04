@@ -2,8 +2,10 @@
 // The top of every page: backdrop, eyebrow, title, then anything in the "after" slot
 // (in this order when used: .lede, <StatusLine>, .actions). Spacing comes from the tokens in global.css.
 import Backdrop from './Backdrop.astro';
+import { siteCopy } from '../config/site';
 
 interface Props {
+  /** Defaults to the site-wide eyebrow. */
   eyebrow?: string;
   /** Makes the eyebrow a link, e.g. back to the posts list. */
   eyebrowHref?: string;
@@ -13,7 +15,7 @@ interface Props {
   titleLabel?: string;
 }
 
-const { eyebrow, eyebrowHref, titleClass, titleLabel } = Astro.props;
+const { eyebrow = siteCopy.eyebrow, eyebrowHref, titleClass, titleLabel } = Astro.props;
 ---
 <Backdrop>
   <header class="page-header shell" data-page-header>

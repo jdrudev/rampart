@@ -68,6 +68,17 @@ test('header, eyebrow and title line up across pages', async ({ page }) => {
   }
 });
 
+test('home and posts share the same eyebrow and status line', async ({ page }) => {
+  const read = async (path: string) => {
+    await open(page, path);
+    return { eyebrow: await page.locator('[data-eyebrow]').innerText(), status: await page.locator('[data-page-header] .status').innerText() };
+  };
+  const { home, posts } = await pages(page);
+  const homeText = await read(home);
+  expect(homeText.status, 'status line shows the post count').toMatch(/\d+ posts?/);
+  expect(await read(posts)).toEqual(homeText);
+});
+
 test('screenshots for review', async ({ page }, testInfo) => {
   for (const [name, path] of Object.entries(await pages(page))) {
     await open(page, path);

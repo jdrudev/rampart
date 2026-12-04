@@ -1,24 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
 import PageLayout from '../components/PageLayout.astro';
-import StatusLine from '../components/StatusLine.astro';
+import SiteStatus from '../components/SiteStatus.astro';
 import PostRow from '../components/PostRow.astro';
 import { siteCopy } from '../config/site';
-import { formatDate, plural } from '../utils/format';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const base = import.meta.env.BASE_URL;
-const topics = new Set(posts.flatMap((post) => post.data.tags)).size;
-const lastUpdate = posts.map((post) => post.data.updated ?? post.data.date).sort((a, b) => b.valueOf() - a.valueOf())[0];
 ---
-<PageLayout eyebrow={siteCopy.home.eyebrow} titleClass="gradient-text hero-title" titleLabel={siteCopy.home.title}>
+<PageLayout titleClass="gradient-text hero-title" titleLabel={siteCopy.home.title}>
   <Fragment slot="title">{siteCopy.home.title}</Fragment>
   <Fragment slot="after">
     <p class="lede">{siteCopy.home.introduction}</p>
-    <StatusLine>
-      {plural(posts.length, 'post')} <span class="sep">·</span> {plural(topics, 'topic')}
-      {lastUpdate && <><span class="sep">·</span> updated <time class="relative" datetime={lastUpdate.toISOString()}>{formatDate(lastUpdate)}</time></>}
-    </StatusLine>
+    <SiteStatus />
     <div class="actions"><a class="button-link" href={`${base}blogs/`}>{siteCopy.home.browsePosts} <span aria-hidden="true">↗</span></a></div>
   </Fragment>
 
@@ -31,11 +25,4 @@ const lastUpdate = posts.map((post) => post.data.updated ?? post.data.date).sort
   const title = document.querySelector<HTMLElement>('.hero-title');
   if (title) decode(title);
   scrambleOnHover(document.querySelectorAll<HTMLElement>('.post-row'), '.post-title');
-
-  // "updated 04 Dec 2026" becomes "updated 3d ago".
-  const relative = document.querySelector<HTMLTimeElement>('time.relative');
-  if (relative) {
-    const days = Math.floor((Date.now() - new Date(relative.dateTime).valueOf()) / 86_400_000);
-    if (days >= 0 && days < 60) relative.textContent = days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days}d ago`;
-  }
 </script>

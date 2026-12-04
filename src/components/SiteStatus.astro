@@ -1,0 +1,21 @@
+---
+// "~$ 12 posts · 4 topics · updated 3d ago". Reads the posts itself, so every page that
+// uses it shows exactly the same line.
+import { getCollection } from 'astro:content';
+import StatusLine from './StatusLine.astro';
+import { formatDate, plural } from '../utils/format';
+
+const posts = await getCollection('blog');
+const topics = new Set(posts.flatMap((post) => post.data.tags)).size;
+const lastUpdate = posts.map((post) => post.data.updated ?? post.data.date).sort((a, b) => b.valueOf() - a.valueOf())[0];
+---
+<StatusLine>
+  <span data-site-status>{plural(posts.length, 'post')} <span class="sep">·</span> {plural(topics, 'topic')}{lastUpdate && <> <span class="sep">·</span> updated <time class="relative" datetime={lastUpdate.toISOString()}>{formatDate(lastUpdate)}</time></>}</span>
+</StatusLine>
+<script>
+  // "updated 04 Dec 2026" becomes "updated 3d ago".
+  document.querySelectorAll<HTMLTimeElement>('[data-site-status] time.relative').forEach((time) => {
+    const days = Math.floor((Date.now() - new Date(time.dateTime).valueOf()) / 86_400_000);
+    if (days >= 0 && days < 60) time.textContent = days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days}d ago`;
+  });
+</script>
