@@ -1,11 +1,62 @@
-.shell { width: min(820px, calc(100% - 40px)); margin-inline: auto; }
+/* Site-wide styles. BaseLayout imports this once; pages don't import it themselves. */
+
+/* Design tokens: colours, fonts, widths, type and spacing. Pages use these rather than raw values. */
+:root {
+  --ink: #e8edf2; --muted: #8d9aa8; --paper: #0d1117; --panel: #151c25; --line: #28323d;
+  --accent: #8eb6d9; --signal: #5ee6d0; --violet: #a78bfa; --deep: #dbe7f1;
+  --serif: 'Manrope', sans-serif; --mono: 'DM Mono', monospace;
+  --frame: 920px;          /* site header and footer */
+  --shell: 820px;          /* page header and body */
+  --gutter: 40px;          /* total side margin on narrow screens */
+  --title-size: clamp(3rem, 6.5vw, 6rem);
+  --page-top: 80px;        /* header rule to eyebrow */
+  --page-head-bottom: 48px;/* last header line to the header's bottom rule */
+  --page-body-top: 40px;   /* header's bottom rule to the first content */
+  --page-bottom: 120px;
+}
+@media (max-width: 640px) { :root { --gutter: 32px; --page-top: 55px; --page-head-bottom: 36px; --page-body-top: 32px; --page-bottom: 90px; } }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); }
+a { color: inherit; }
+
+/* Site header and footer */
+.site-header, .site-footer { width: min(var(--frame), calc(100% - var(--gutter) - 8px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.site-header { padding: 26px 0; border-bottom: 1px solid var(--line); }
+.wordmark { color: var(--ink); font-weight: 700; font-size: .82rem; text-decoration: none; letter-spacing: .16em; }
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand-rule { width: 1px; height: 12px; background: var(--line); }
+.github { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: .65rem var(--mono); letter-spacing: .04em; text-decoration: none; transition: color .2s; }
+.github:hover, .github:focus-visible { color: var(--accent); }
+.site-nav { display: flex; gap: 25px; font: 500 .68rem var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+.site-nav a { text-decoration: none; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--accent); }
+.site-footer { padding: 42px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font: .65rem var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 640px) { .site-header, .site-footer { width: calc(100% - var(--gutter)); } .site-footer { display: block; line-height: 1.8; } .site-nav { gap: 14px; } .brand { gap: 12px; } .github span { display: none; } }
+
+/* Page template (src/components/PageHeader.astro, PageLayout.astro) */
+.shell { width: min(var(--shell), calc(100% - var(--gutter))); margin-inline: auto; }
+.page-header { padding: var(--page-top) 0 var(--page-head-bottom); border-bottom: 1px solid var(--line); }
+/* Fixed height, so a glyph from a fallback font (like the ← on posts) can't nudge the title down. */
+.page-header .eyebrow { margin: 0; height: 16px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-title { margin: 20px 0 0; font-size: var(--title-size); line-height: .98; letter-spacing: -.07em; text-wrap: balance; }
+.page-header .lede { max-width: 520px; margin: 22px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+.page-header .status { margin: 22px 0 0; }
+.page-header .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 26px 0 0; }
+.page-body { padding: var(--page-body-top) 0 var(--page-bottom); }
+
 .eyebrow { color: var(--muted); font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.eyebrow a { text-decoration: none; }
+.eyebrow a:hover { color: var(--accent); }
 .button-link { display: inline-flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid var(--accent); color: var(--accent); font: 500 .7rem var(--mono); text-decoration: none; text-transform: uppercase; }
 .button-link:hover { background: var(--accent); color: var(--paper); }
-.section-heading { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 8px; }
 .section-heading h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.04em; }
 .section-heading a { color: var(--muted); font: .7rem var(--mono); text-decoration: none; text-transform: uppercase; }
 .section-heading a:hover { color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Scramble glyphs (src/scripts/scramble.ts) */
 .glyph { display: inline-block; -webkit-text-fill-color: currentColor; }
 .glyph.g1 { color: color-mix(in srgb, var(--ink) 60%, var(--paper)); }
@@ -14,12 +65,12 @@
 .glyph.g4 { color: color-mix(in srgb, var(--ink) 20%, var(--paper)); filter: blur(.8px); }
 .glyph.g5 { color: color-mix(in srgb, var(--signal) 45%, var(--paper)); }
 
-/* Drifting gradient text */
-.gradient-text { background: linear-gradient(100deg, var(--deep) 0%, var(--accent) 30%, var(--signal) 60%, var(--violet) 85%, var(--accent) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 14s ease-in-out infinite alternate; }
+/* Drifting gradient text. The padding keeps the last letter and descenders inside the painted box. */
+.gradient-text { padding-right: .12em; padding-bottom: .14em; margin-right: -.12em; margin-bottom: -.14em; background: linear-gradient(100deg, var(--deep) 0%, var(--accent) 30%, var(--signal) 60%, var(--violet) 85%, var(--accent) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 14s ease-in-out infinite alternate; }
 @keyframes shimmer { to { background-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) { .gradient-text { animation: none; } }
 
-/* Terminal-style status line */
+/* Terminal-style status line (src/components/StatusLine.astro) */
 .status { color: var(--muted); font: .68rem var(--mono); letter-spacing: .02em; }
 .status .prompt { color: var(--signal); }
 .status .sep { color: var(--line); }

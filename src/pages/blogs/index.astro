@@ -1,66 +1,57 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import '../../styles/global.css';
-import Backdrop from '../../components/Backdrop.astro';
+import PageLayout from '../../components/PageLayout.astro';
+import StatusLine from '../../components/StatusLine.astro';
+import PostRow from '../../components/PostRow.astro';
 import { siteCopy } from '../../config/site';
 import { tagHue } from '../../utils/tag-hue';
-import { formatDate, plural } from '../../utils/format';
+import { plural } from '../../utils/format';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
-const base = import.meta.env.BASE_URL;
 const words = siteCopy.posts.titleWords.map((word) => `${word}...`);
 const wordList = `${siteCopy.posts.titleWords.slice(0, -1).join(', ')} and ${siteCopy.posts.titleWords.at(-1)}`;
 ---
-<BaseLayout title="Posts | Rampart" description="Security engineering notes, lessons learned, and practical systems thinking.">
-  <Backdrop>
-    <div class="blog-head shell">
-      <p class="eyebrow">{siteCopy.navigation.posts}</p>
-      <h1>
-        {siteCopy.posts.title}<br />{siteCopy.posts.titlePrefix}{' '}
-        <span class="word-slot" aria-hidden="true">
-          <span class="scramble gradient-text" data-words={JSON.stringify(words)}>{words[0]}</span>
-          {words.map((word) => <span class="word-ghost">{word}</span>)}
-        </span>
-        <span class="sr-only">{wordList}</span>
-      </h1>
-      <p class="status"><span class="prompt">~$</span> {plural(posts.length, 'post')} <span class="sep">·</span> showing <output id="visible-count" aria-live="polite">{posts.length}</output></p>
-    </div>
-  </Backdrop>
-  <section class="blog-shell shell">
-    <div class="controls">
-      <label class="search"><span aria-hidden="true">⌕</span><input id="post-search" type="search" placeholder={siteCopy.posts.searchPlaceholder} /></label>
-      <div class="filters"><button class="filter active" data-tag="all">{siteCopy.posts.allFilter}</button>{tags.map((tag) => <button class="filter tagged" data-tag={tag} style={`--hue: ${tagHue(tag)}`}>{tag}</button>)}</div>
-    </div>
-    <div class="archive">
-      {posts.map((post) => (
-        <a class="archive-row" data-title={post.data.title.toLowerCase()} data-tags={post.data.tags.join(',')} href={`${base}blog/${post.id}/`}>
-          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-          <div>
-            <h2>{post.data.title}</h2>
-            {post.data.description && <p class="clamp">{post.data.description}</p>}
-            {post.data.tags.length > 0 && <div class="chips">{post.data.tags.map((tag) => <span style={`--hue: ${tagHue(tag)}`}>{tag}</span>)}</div>}
-          </div>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      ))}
-    </div>
-    <p id="empty" class="empty" hidden>{siteCopy.posts.emptySearch}</p>
-  </section>
-</BaseLayout>
+<PageLayout title="Posts | Rampart" description="Security engineering notes, lessons learned, and practical systems thinking." eyebrow={siteCopy.navigation.posts}>
+  <Fragment slot="title">
+    {siteCopy.posts.title}<br />{siteCopy.posts.titlePrefix}{' '}
+    <span class="word-slot" aria-hidden="true">
+      <span class="scramble gradient-text" data-words={JSON.stringify(words)}>{words[0]}</span>
+      {words.map((word) => <span class="word-ghost">{word}</span>)}
+    </span>
+    <span class="sr-only">{wordList}</span>
+  </Fragment>
+  <StatusLine slot="after">{plural(posts.length, 'post')} <span class="sep">·</span> showing <output id="visible-count">{posts.length}</output></StatusLine>
+
+  <div class="controls">
+    <label class="search"><span aria-hidden="true">⌕</span><input id="post-search" type="search" placeholder={siteCopy.posts.searchPlaceholder} /></label>
+    <div class="filters"><button class="filter active" data-tag="all">{siteCopy.posts.allFilter}</button>{tags.map((tag) => <button class="filter tagged" data-tag={tag} style={`--hue: ${tagHue(tag)}`}>{tag}</button>)}</div>
+  </div>
+  <div class="archive">{posts.map((post) => <PostRow post={post} />)}</div>
+  <p id="empty" class="empty" hidden>{siteCopy.posts.emptySearch}</p>
+</PageLayout>
 <script>
   import { scrambleOnHover, scrambleTo } from '../../scripts/scramble';
 
   const search = document.querySelector<HTMLInputElement>('#post-search');
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter')];
-  const rows = [...document.querySelectorAll<HTMLAnchorElement>('.archive-row')];
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>('.post-row')];
   // Read once: a hover scramble briefly fills titles with glyphs.
   const rowText = new Map(rows.map((row): [HTMLAnchorElement, string] => [row, row.textContent?.toLowerCase() ?? '']));
   const empty = document.querySelector<HTMLElement>('#empty');
   const visibleCount = document.querySelector<HTMLOutputElement>('#visible-count');
   let selected = 'all';
-  function filterPosts() { const query = search?.value.trim().toLowerCase() ?? ''; let visible = 0; rows.forEach((row) => { const text = rowText.get(row) ?? ''; const matches = (!query || text.includes(query)) && (selected === 'all' || row.dataset.tags?.split(',').includes(selected)); row.hidden = !matches; if (matches) visible += 1; }); if (empty) empty.hidden = visible !== 0; if (visibleCount) visibleCount.textContent = String(visible); }
+  function filterPosts() {
+    const query = search?.value.trim().toLowerCase() ?? '';
+    let visible = 0;
+    rows.forEach((row) => {
+      const matches = (!query || (rowText.get(row) ?? '').includes(query)) && (selected === 'all' || row.dataset.tags?.split(',').includes(selected));
+      row.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (empty) empty.hidden = visible !== 0;
+    if (visibleCount) visibleCount.textContent = String(visible);
+  }
   search?.addEventListener('input', filterPosts);
   buttons.forEach((button) => button.addEventListener('click', () => { selected = button.dataset.tag ?? 'all'; buttons.forEach((item) => item.classList.toggle('active', item === button)); filterPosts(); }));
 
@@ -75,14 +66,10 @@ const wordList = `${siteCopy.posts.titleWords.slice(0, -1).join(', ')} and ${sit
     }, 3000);
   }
 
-  scrambleOnHover(rows, 'h2');
+  scrambleOnHover(rows, '.post-title');
 </script>
 <style>
-  .blog-head { padding: 80px 0 48px; }
-  .blog-head h1 { margin: 20px 0 22px; font-size: clamp(3rem, 6.5vw, 6rem); line-height: .98; letter-spacing: -.07em; }
-  .blog-head .status { margin: 0; }
-  .blog-shell { padding: 0 0 120px; }
-  .controls { display: flex; justify-content: space-between; gap: 25px; align-items: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .controls { display: flex; justify-content: space-between; gap: 25px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
   .search { display: flex; align-items: center; gap: 10px; min-width: 270px; color: var(--signal); font-size: 1.15rem; }
   .search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: .72rem var(--mono); caret-color: var(--signal); }
   .filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -90,18 +77,9 @@ const wordList = `${siteCopy.posts.titleWords.slice(0, -1).join(', ')} and ${sit
   .filter.active, .filter:hover { border-color: var(--accent); background: var(--accent); color: var(--paper); }
   .filter.tagged:hover { border-color: hsl(var(--hue) 70% 65% / .6); background: hsl(var(--hue) 70% 60% / .12); color: hsl(var(--hue) 75% 75%); }
   .filter.tagged.active { border-color: hsl(var(--hue) 70% 65%); background: hsl(var(--hue) 70% 65%); color: var(--paper); }
-  .archive-row { display: grid; grid-template-columns: 130px 1fr 35px; gap: 20px; padding: 27px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .archive-row[hidden] { display: none; }
-  .archive-row:hover h2, .archive-row:focus-visible h2 { color: var(--accent); }
-  .archive-row time { color: var(--muted); font: .66rem var(--mono); text-transform: uppercase; }
-  .archive-row h2 { margin: -4px 0 8px; font-size: 1.45rem; letter-spacing: -.04em; transition: color .2s; }
-  .archive-row p { --lines: 3; max-width: 620px; margin: 0 0 15px; color: var(--muted); line-height: 1.55; }
-  .arrow { color: var(--accent); font-size: 1.25rem; text-align: right; }
   .empty { padding: 40px 0; color: var(--muted); font: .78rem var(--mono); }
-  @media (max-width: 700px) { .blog-head { padding-top: 55px; }.controls { display: block; }.search { margin-bottom: 20px; }.filters { justify-content: flex-start; }.archive-row { grid-template-columns: 1fr 20px; gap: 10px; }.archive-row time { grid-column: 1 / -1; }.archive-row h2 { font-size: 1.4rem; } }
+  @media (max-width: 700px) { .controls { display: block; }.search { margin-bottom: 20px; }.filters { justify-content: flex-start; } }
   .word-slot { display: inline-grid; }
-  /* Room for descenders and the last letter, which the gradient would otherwise clip. */
-  .word-slot > * { grid-area: 1 / 1; white-space: nowrap; padding: 0 .1em .14em 0; margin: 0 -.1em -.14em 0; }
+  .word-slot > * { grid-area: 1 / 1; white-space: nowrap; padding-right: .12em; padding-bottom: .14em; margin-right: -.12em; margin-bottom: -.14em; }
   .word-ghost { visibility: hidden; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

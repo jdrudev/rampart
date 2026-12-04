@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import '../../styles/global.css';
+import PageLayout from '../../components/PageLayout.astro';
+import StatusLine from '../../components/StatusLine.astro';
+import TagChips from '../../components/TagChips.astro';
 import { siteCopy } from '../../config/site';
 
 export async function getStaticPaths() {
@@ -11,14 +12,25 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const longDate = (date: Date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
 ---
-<BaseLayout title={`${post.data.title} | Rampart`} description={post.data.description || undefined}>
-  <div class="article-layout shell">
+<PageLayout title={`${post.data.title} | Rampart`} description={post.data.description || undefined} eyebrow={siteCopy.posts.backLink} eyebrowHref={`${import.meta.env.BASE_URL}blogs/`} wide>
+  <Fragment slot="title">{post.data.title}</Fragment>
+  <Fragment slot="after">
+    {post.data.description && <p class="lede">{post.data.description}</p>}
+    <StatusLine>
+      <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
+      {post.data.updated && <><span class="sep">·</span> updated <time datetime={post.data.updated.toISOString()}>{longDate(post.data.updated)}</time></>}
+    </StatusLine>
+    {post.data.tags.length > 0 && <div class="actions"><TagChips tags={post.data.tags} /></div>}
+  </Fragment>
+
+  <div class="article-layout">
     <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><nav><ul id="article-toc"></ul></nav></aside>
-    <article class="article"><a class="back" href={`${import.meta.env.BASE_URL}blogs/`}>← {siteCopy.posts.backLink}</a><header><p class="eyebrow">{post.data.tags.join(' / ')}</p><h1>{post.data.title}</h1>{post.data.description && <p class="article-description">{post.data.description}</p>}<time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}</time></header><div class="prose"><Content /></div></article>
+    <article class="article"><div class="prose"><Content /></div></article>
   </div>
   <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
-</BaseLayout>
+</PageLayout>
 <script>
   const article = document.querySelector<HTMLElement>('.article');
   const toc = document.querySelector<HTMLElement>('#article-toc');
@@ -51,27 +63,25 @@ const { Content } = await render(post);
   });
 </script>
 <style>
-  .article-layout { display: grid; width: min(1060px, calc(100% - 48px)); grid-template-columns: 190px minmax(0, 760px); gap: 64px; padding: 65px 0 110px; }
-  .article { min-width: 0; }
+  /* The article column is exactly the shell, so it lines up with the page header; the contents sit in the left margin. */
+  .article-layout { display: grid; grid-template-columns: 1fr minmax(0, var(--shell)) 1fr; column-gap: 40px; width: calc(100% - var(--gutter)); margin-inline: auto; }
+  .article { grid-column: 2; min-width: 0; }
 
-  .toc { position: sticky; top: 25px; align-self: start; margin-top: 150px; }
+  .toc { grid-column: 1; justify-self: end; width: min(190px, 100%); position: sticky; top: 25px; align-self: start; }
   .toc nav { display: block; }
   .toc-title { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font: .63rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  /* The contents list and copy buttons are built by the script, so they need :global to pick up these styles. */
   .toc ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-left: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line)); }
-  .toc li { border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
-  .toc li[data-level="3"] { padding-left: 12px; }
-  .toc a { display: block; padding: 9px 10px; color: var(--muted); font: .68rem var(--mono); line-height: 1.35; text-decoration: none; transition: color .2s, background .2s; }
-  .toc a.active, .toc a:hover { color: var(--accent); }
-  .toc a.active { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .toc :global(li) { border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
+  .toc :global(li[data-level="3"]) { padding-left: 12px; }
+  .toc :global(a) { display: block; padding: 9px 10px; color: var(--muted); font: .68rem var(--mono); line-height: 1.35; text-decoration: none; transition: color .2s, background .2s; }
+  .toc :global(a.active), .toc :global(a:hover) { color: var(--accent); }
+  .toc :global(a.active) { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 
-  .back { color: var(--muted); font: .68rem var(--mono); text-decoration: none; text-transform: uppercase; }
-  .back:hover { color: var(--accent); }
-  .article header { max-width: 800px; margin: 78px 0 72px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
-  .article h1 { max-width: 760px; margin: 18px 0 22px; font-size: clamp(2.8rem, 6vw, 5.8rem); line-height: .98; letter-spacing: -.07em; text-wrap: balance; }
-  .article-description { max-width: 620px; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
-  .article time { display: block; margin-top: 22px; color: var(--muted); font: .68rem var(--mono); text-transform: uppercase; }
 
   .prose { max-width: 700px; font-size: 1.05rem; line-height: 1.85; }
+  .prose > :global(:first-child) { margin-top: 0; }
+  .prose > :global(h2:first-child) { padding-top: 0; border-top: 0; }
   .prose :global(p) { margin: 0 0 1.35em; }
   .prose :global(h2) { margin: 3.5em 0 1em; padding-top: 1.15em; border-top: 1px solid var(--line); color: var(--deep); font-size: 1.95rem; line-height: 1.1; letter-spacing: -.045em; scroll-margin-top: 28px; }
   .prose :global(h3) { margin: 2.4em 0 .85em; color: var(--deep); font-size: 1.38rem; line-height: 1.2; letter-spacing: -.025em; scroll-margin-top: 28px; }
@@ -86,8 +96,8 @@ const { Content } = await render(post);
   .prose :global(code) { padding: .18em .38em; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--deep); font: .84em var(--mono); cursor: pointer; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 35%, transparent); }
   .prose :global(pre) { position: relative; overflow-x: auto; margin: 1.8em 0; padding: 22px 58px 22px 22px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); background: #080b10; color: #dce8f2; font-size: .8rem; line-height: 1.6; box-shadow: 0 14px 35px rgba(0, 0, 0, .18); }
   .prose :global(pre code) { padding: 0; border: 0; background: transparent; cursor: text; }
-  .copy-button { position: absolute; top: 10px; right: 10px; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--panel); color: var(--muted); font: .62rem var(--mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
-  .copy-button:hover { color: var(--ink); border-color: var(--accent); }
+  .prose :global(.copy-button) { position: absolute; top: 10px; right: 10px; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--panel); color: var(--muted); font: .62rem var(--mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
+  .prose :global(.copy-button:hover) { color: var(--ink); border-color: var(--accent); }
 
   .prose :global(blockquote) { margin: 2em 0; padding: 10px 18px; border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--panel) 68%, transparent); color: var(--muted); }
   .prose :global(.callout) { --callout: #9dc9ed; margin: 2em 0; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--callout) 30%, var(--line)); border-left: 3px solid var(--callout); background: color-mix(in srgb, var(--callout) 7%, var(--panel)); }
@@ -109,14 +119,11 @@ const { Content } = await render(post);
   .copy-toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; transform: translateY(12px); padding: 10px 14px; border: 1px solid var(--accent); background: var(--panel); color: var(--ink); font: .7rem var(--mono); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   .copy-toast.visible { transform: translateY(0); opacity: 1; }
 
-  @media (max-width: 900px) {
-    .article-layout { display: block; width: min(760px, calc(100% - 40px)); }
+  @media (max-width: 1100px) {
+    .article-layout { display: block; width: min(var(--shell), calc(100% - var(--gutter))); }
     .toc { display: none; }
   }
   @media (max-width: 640px) {
-    .article-layout { width: calc(100% - 32px); padding-top: 42px; }
-    .article header { margin: 58px 0 48px; padding-bottom: 24px; }
-    .article h1 { font-size: clamp(2.8rem, 15vw, 4.5rem); }
     .prose { font-size: 1rem; }
     .prose :global(h2) { margin-top: 2.8em; font-size: 1.7rem; }
     .prose :global(pre) { margin-inline: -4px; }

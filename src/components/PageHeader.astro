@@ -1,0 +1,24 @@
+---
+// The top of every page: backdrop, eyebrow, title, then anything in the "after" slot
+// (in this order when used: .lede, <StatusLine>, .actions). Spacing comes from the tokens in global.css.
+import Backdrop from './Backdrop.astro';
+
+interface Props {
+  eyebrow?: string;
+  /** Makes the eyebrow a link, e.g. back to the posts list. */
+  eyebrowHref?: string;
+  /** Extra classes for the <h1>, e.g. gradient-text. */
+  titleClass?: string;
+  /** Accessible name for the <h1> when its visible text is animated. */
+  titleLabel?: string;
+}
+
+const { eyebrow, eyebrowHref, titleClass, titleLabel } = Astro.props;
+---
+<Backdrop>
+  <header class="page-header shell" data-page-header>
+    <p class="eyebrow" data-eyebrow>{eyebrowHref ? <a href={eyebrowHref}>← {eyebrow}</a> : eyebrow}</p>
+    <h1 class:list={['page-title', titleClass]} aria-label={titleLabel} data-page-title><slot name="title" /></h1>
+    <slot name="after" />
+  </header>
+</Backdrop>

@@ -1,0 +1,8 @@
+---
+import { tagHue } from '../utils/tag-hue';
+
+interface Props { tags: string[] }
+
+const { tags } = Astro.props;
+---
+{tags.length > 0 && <div class="chips">{tags.map((tag) => <span style={`--hue: ${tagHue(tag)}`}>{tag}</span>)}</div>}
