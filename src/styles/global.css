@@ -8,11 +8,11 @@
 .section-heading a:hover { color: var(--accent); }
 /* Scramble glyphs (src/scripts/scramble.ts) */
 .glyph { display: inline-block; -webkit-text-fill-color: currentColor; }
-.glyph.g1 { color: var(--ink); }
-.glyph.g2 { color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
-.glyph.g3 { color: color-mix(in srgb, var(--ink) 48%, var(--paper)); filter: blur(.4px); }
-.glyph.g4 { color: color-mix(in srgb, var(--ink) 26%, var(--paper)); filter: blur(.8px); }
-.glyph.g5 { color: var(--signal); }
+.glyph.g1 { color: color-mix(in srgb, var(--ink) 60%, var(--paper)); }
+.glyph.g2 { color: color-mix(in srgb, var(--ink) 45%, var(--paper)); }
+.glyph.g3 { color: color-mix(in srgb, var(--ink) 32%, var(--paper)); filter: blur(.4px); }
+.glyph.g4 { color: color-mix(in srgb, var(--ink) 20%, var(--paper)); filter: blur(.8px); }
+.glyph.g5 { color: color-mix(in srgb, var(--signal) 45%, var(--paper)); }
 
 /* Drifting gradient text */
 .gradient-text { background: linear-gradient(100deg, var(--deep) 0%, var(--accent) 30%, var(--signal) 60%, var(--violet) 85%, var(--accent) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 14s ease-in-out infinite alternate; }
