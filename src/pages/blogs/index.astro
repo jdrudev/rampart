@@ -5,6 +5,7 @@ import SiteStatus from '../../components/SiteStatus.astro';
 import PostRow from '../../components/PostRow.astro';
 import { siteCopy } from '../../config/site';
 import { tagHue } from '../../utils/tag-hue';
+import { plural } from '../../utils/format';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
@@ -21,7 +22,7 @@ const words = siteCopy.posts.titleWords;
     <label class="search">
       <span aria-hidden="true">⌕</span>
       <input id="post-search" type="search" aria-label="Search posts" placeholder={siteCopy.posts.searchPlaceholder} />
-      <span class="count"><output id="visible-count" aria-live="polite">{posts.length}</output> {siteCopy.posts.countOf} {posts.length}</span>
+      <span class="count" data-state="all"><output id="visible-count" aria-live="polite">{posts.length}</output> <span class="sep">{siteCopy.posts.countSeparator}</span> {plural(posts.length, siteCopy.posts.countNoun)}</span>
     </label>
     <div class="filters"><button class="filter active" data-tag="all">{siteCopy.posts.allFilter}</button>{tags.map((tag) => <button class="filter tagged" data-tag={tag} style={`--hue: ${tagHue(tag)}`}>{tag}</button>)}</div>
   </div>
@@ -38,7 +39,10 @@ const words = siteCopy.posts.titleWords;
   const rowText = new Map(rows.map((row): [HTMLAnchorElement, string] => [row, row.textContent?.toLowerCase() ?? '']));
   const empty = document.querySelector<HTMLElement>('#empty');
   const visibleCount = document.querySelector<HTMLOutputElement>('#visible-count');
+  const count = visibleCount?.parentElement;
+  const digits = String(rows.length).length;
   let selected = 'all';
+  let selectedHue = '';
   function filterPosts() {
     const query = search?.value.trim().toLowerCase() ?? '';
     let visible = 0;
@@ -48,10 +52,27 @@ const words = siteCopy.posts.titleWords;
       if (matches) visible += 1;
     });
     if (empty) empty.hidden = visible !== 0;
-    if (visibleCount) visibleCount.textContent = String(visible);
+    // Readout colour: muted unfiltered, the tag's hue for a tag, --signal for a search, dim for none.
+    if (count) {
+      count.dataset.state = visible === 0 ? 'empty' : selected !== 'all' ? 'tag' : query ? 'search' : 'all';
+      count.style.setProperty('--hue', selectedHue);
+    }
+    const text = String(visible).padStart(digits, '0');
+    if (visibleCount && visibleCount.textContent !== text) {
+      visibleCount.textContent = text;
+      // Restart the tick: drop the class, force a reflow, add it back.
+      visibleCount.classList.remove('tick');
+      void visibleCount.offsetWidth;
+      visibleCount.classList.add('tick');
+    }
   }
   search?.addEventListener('input', filterPosts);
-  buttons.forEach((button) => button.addEventListener('click', () => { selected = button.dataset.tag ?? 'all'; buttons.forEach((item) => item.classList.toggle('active', item === button)); filterPosts(); }));
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    selected = button.dataset.tag ?? 'all';
+    selectedHue = button.style.getPropertyValue('--hue');
+    buttons.forEach((item) => item.classList.toggle('active', item === button));
+    filterPosts();
+  }));
 
   // Heading word: scrambles into the next word every few seconds.
   const scramble = document.querySelector<HTMLElement>('.scramble');
@@ -69,8 +90,17 @@ const words = siteCopy.posts.titleWords;
 <style>
   .controls { display: flex; justify-content: space-between; gap: 25px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
   .search { display: flex; align-items: center; gap: 10px; min-width: 270px; color: var(--signal); font-size: 1.15rem; }
-  .search .count { flex: none; color: var(--muted); font: .62rem var(--mono); white-space: nowrap; }
-  .search .count output { color: var(--ink); }
+  /* Filter readout: "03 / 12 posts". Fixed-width digits, so it never shifts. */
+  .search .count { flex: none; align-self: stretch; display: flex; align-items: center; gap: .5em; padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); font: .6rem var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .search .count .sep { color: var(--line); }
+  .search .count output { display: inline-block; color: var(--muted); transition: color .2s, opacity .2s; }
+  .search .count[data-state="search"] output { color: var(--signal); }
+  .search .count[data-state="tag"] output { color: hsl(var(--hue) 75% 75%); }
+  .search .count[data-state="empty"] output { opacity: .5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .search .count output.tick { animation: count-tick .35s ease-out; }
+  }
+  @keyframes count-tick { from { opacity: .2; transform: translateY(-3px); } }
   .search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: .72rem var(--mono); caret-color: var(--signal); }
   .filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .filter { padding: 6px 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: .6rem var(--mono); text-transform: uppercase; transition: border-color .2s, background .2s, color .2s; }

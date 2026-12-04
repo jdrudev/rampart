@@ -19,7 +19,9 @@ export const siteCopy = {
     title: 'Posts',
     titleWords: ['Projects', 'Findings', 'Stuff', ':)', 'Writeups', "@('_')@"],
     searchPlaceholder: 'Search here ...',
-    countOf: 'of',
+    /** Filter readout: "03 / 12 posts". */
+    countSeparator: '/',
+    countNoun: 'post',
     allFilter: 'All',
     emptySearch: 'No posts match that search.',
     backLink: 'All posts'
