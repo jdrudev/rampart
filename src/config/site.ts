@@ -14,7 +14,8 @@ export const siteCopy = {
   },
   posts: {
     title: 'Rampart:',
-    titleLineTwo: 'All my projects...',
+    titlePrefix: 'All my',
+    titleWords: ['projects', 'findings', 'homelab', 'shenanigans', 'writeups'],
     searchPlaceholder: 'Search here ...',
     allFilter: 'All',
     emptySearch: 'No posts match that search.',
