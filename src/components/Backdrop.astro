@@ -1,0 +1,29 @@
+---
+// Full-width band with a faint grid, a drifting glow and a grid that lights up around the pointer.
+---
+<section class="backdrop">
+  <div class="backdrop-bg" aria-hidden="true"><div class="backdrop-glow"></div></div>
+  <slot />
+</section>
+<script>
+  if (window.matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLElement>('.backdrop').forEach((band) => {
+      band.addEventListener('pointermove', (event) => {
+        const box = band.getBoundingClientRect();
+        band.style.setProperty('--mx', `${event.clientX - box.left}px`);
+        band.style.setProperty('--my', `${event.clientY - box.top}px`);
+      });
+      band.addEventListener('pointerleave', () => { band.style.removeProperty('--mx'); band.style.removeProperty('--my'); });
+    });
+  }
+</script>
+<style>
+  .backdrop { position: relative; isolation: isolate; overflow: hidden; }
+  .backdrop-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .backdrop-bg::before, .backdrop-bg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 44px 44px; background-position: center top; }
+  .backdrop-bg::before { --grid-line: color-mix(in srgb, var(--line) 70%, transparent); mask-image: radial-gradient(ellipse 75% 85% at 55% 35%, #000 25%, transparent 75%); }
+  .backdrop-bg::after { --grid-line: color-mix(in srgb, var(--signal) 45%, transparent); mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent); }
+  .backdrop-glow { position: absolute; top: -20%; right: -10%; width: min(720px, 90vw); aspect-ratio: 1; background: radial-gradient(circle at 40% 45%, color-mix(in srgb, var(--signal) 22%, transparent), transparent 55%), radial-gradient(circle at 65% 60%, color-mix(in srgb, var(--violet) 20%, transparent), transparent 55%); filter: blur(40px); animation: drift 18s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(-12%, 10%) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .backdrop-glow { animation: none; } }
+</style>
