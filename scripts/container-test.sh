@@ -20,6 +20,9 @@ npm ci --no-audit --no-fund
 npm test
 npm run content -- tests/fixtures/public
 npm run check
+# Build as the deploy does first, and fail if the private design page would ship.
+RAMPART_DESIGN= npm run build
+if [ -e dist/design ]; then echo "dist/design exists in a deploy build: /design/ must stay private" >&2; exit 1; fi
 npm run build
 
 rm -rf /out/report /out/artifacts /out/screens

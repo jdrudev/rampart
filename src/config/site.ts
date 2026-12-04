@@ -17,7 +17,7 @@ export const siteCopy = {
   posts: {
     /** Accessible name for the posts title, which only shows the rotating word. */
     title: 'Posts',
-    titleWords: ['projects', 'findings', 'stuff', 'posts', 'writeups'],
+    titleWords: ['Projects', 'Findings', 'Stuff', ':)', 'Writeups', "@('_')@"],
     searchPlaceholder: 'Search here ...',
     countOf: 'of',
     allFilter: 'All',

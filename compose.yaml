@@ -8,6 +8,7 @@ services:
     ipc: host
     environment:
       RAMPART_CONTAINER: "1"
+      RAMPART_DESIGN: "1" # builds the private /design/ page; the deploy never sets this
       CI: "1"
     volumes:
       - ./:/src:ro

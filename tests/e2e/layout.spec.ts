@@ -8,7 +8,7 @@ async function pages(page: Page) {
   await page.goto('/blogs/');
   const post = await page.locator('.post-row').first().getAttribute('href');
   expect(post, 'fixture posts should be listed').toBeTruthy();
-  return { home: '/', posts: '/blogs/', post: post as string };
+  return { home: '/', posts: '/blogs/', post: post as string, design: '/design/' };
 }
 
 async function open(page: Page, path: string) {
@@ -85,4 +85,9 @@ test('screenshots for review', async ({ page }, testInfo) => {
     const shot = await page.screenshot({ fullPage: true, path: `/out/screens/${testInfo.project.name}-${name}.png` });
     await testInfo.attach(`${testInfo.project.name}-${name}`, { body: shot, contentType: 'image/png' });
   }
+});
+
+test('the private design page is kept out of search engines', async ({ page }) => {
+  await open(page, '/design/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });

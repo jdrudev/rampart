@@ -16,7 +16,7 @@ Everything runs in a container; nothing is installed on the host. With Docker ru
 docker compose run --rm test
 ```
 
-That copies the repo into the [Playwright image](https://playwright.dev/docs/docker), then runs the unit tests, `astro check`, a build from the sample posts in `tests/fixtures/public`, and the browser tests in `tests/e2e`. Results land in `test-results/`: `report/index.html` for the full report and `screens/` for screenshots of each page on desktop and mobile.
+That copies the repo into the [Playwright image](https://playwright.dev/docs/docker), then runs the unit tests, `astro check`, a build from the sample posts in `tests/fixtures/public`, and the browser tests in `tests/e2e`. Results land in `test-results/`: `report/index.html` for the full report and `screens/` for screenshots of each page on desktop and mobile, including a private `/design/` page showing every token and component. That page is built only in the container and never deployed.
 
 The browser tests check that every page uses the page template, that the fonts load, and that the header, eyebrow and title sit in exactly the same place on every page. The image version in `compose.yaml` must match `@playwright/test` in `package.json`.
 

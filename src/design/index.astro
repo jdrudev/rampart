@@ -1,0 +1,123 @@
+---
+// Private style page at /design/. Only built when RAMPART_DESIGN=1 (the test container); see astro.config.mjs.
+// Tokens are read from global.css itself and components are the real ones, so this page can't go stale.
+import { getCollection } from 'astro:content';
+import PageLayout from '../components/PageLayout.astro';
+import StatusLine from '../components/StatusLine.astro';
+import SiteStatus from '../components/SiteStatus.astro';
+import TagChips from '../components/TagChips.astro';
+import PostRow from '../components/PostRow.astro';
+import css from '../styles/global.css?raw';
+
+interface Token { name: string; value: string; note: string }
+
+const roots = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((match) => match[1] ?? '');
+const parse = (body: string): Token[] =>
+  [...body.matchAll(/--([\w-]+):\s*([^;]+);(?:[ \t]*\/\*\s*(.*?)\s*\*\/)?/g)].map((match) => ({ name: match[1] ?? '', value: (match[2] ?? '').trim(), note: match[3] ?? '' }));
+const tokens = parse(roots[0] ?? '');
+const narrow = new Map(parse(roots[1] ?? '').map((token) => [token.name, token.value]));
+const colours = tokens.filter((token) => token.value.startsWith('#'));
+const fonts = tokens.filter((token) => token.name === 'serif' || token.name === 'mono');
+const layout = tokens.filter((token) => !colours.includes(token) && !fonts.includes(token));
+
+const components = Object.keys(import.meta.glob('../components/*.astro')).length;
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const sampleTags = [...new Set(['homelab', 'htb', 'research', 'linux', 'networking', 'writeup', ...posts.flatMap((post) => post.data.tags)])];
+---
+<PageLayout title="Design | Rampart" description="Rampart design system." eyebrow="Design system / private" titleClass="gradient-text" noindex>
+  <Fragment slot="title">Design</Fragment>
+  <Fragment slot="after">
+    <p class="lede">Every token and component, rendered from the real code. Built only in the test container, never deployed.</p>
+    <StatusLine>{tokens.length} tokens <span class="sep">·</span> {components} components <span class="sep">·</span> notes in <output>DESIGN.md</output></StatusLine>
+  </Fragment>
+
+  <section class="ds-section">
+    <div class="section-heading"><h2>Colour</h2><span class="ds-note">from global.css</span></div>
+    <div class="swatches">
+      {colours.map((token) => (
+        <div class="swatch">
+          <span class="chip" style={`background: var(--${token.name})`}></span>
+          <code>--{token.name}</code>
+          <span class="ds-note">{token.value}</span>
+        </div>
+      ))}
+    </div>
+    <h3 class="ds-sub">Tag hues</h3>
+    <TagChips tags={sampleTags} />
+  </section>
+
+  <section class="ds-section">
+    <div class="section-heading"><h2>Type</h2><span class="ds-note">{fonts.map((token) => token.value).join(' + ')}</span></div>
+    <div class="specimens">
+      <div class="specimen"><span class="ds-label">Page title · --title-size</span><p class="page-title">Rampart</p></div>
+      <div class="specimen"><span class="ds-label">Gradient title</span><p class="page-title"><span class="gradient-text">findings</span></p></div>
+      <div class="specimen"><span class="ds-label">Section heading</span><div class="section-heading ds-flat"><h2>Recent posts</h2><a href="#">All posts →</a></div></div>
+      <div class="specimen"><span class="ds-label">Body · Manrope</span><p class="ds-body">A working record of building a career in cybersecurity: home lab experiments, research and projects.</p></div>
+      <div class="specimen"><span class="ds-label">Lede / muted</span><p class="ds-body ds-muted">Secondary text for ledes, descriptions and dates.</p></div>
+      <div class="specimen"><span class="ds-label">Eyebrow · DM Mono</span><p class="eyebrow">Home Lab / Research / HTB / Findings</p></div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="section-heading"><h2>Layout and spacing</h2><span class="ds-note">desktop / ≤ 640px</span></div>
+    <table class="ds-table">
+      <thead><tr><th>Token</th><th>Desktop</th><th>Narrow</th><th>Use</th></tr></thead>
+      <tbody>
+        {layout.map((token) => (
+          <tr>
+            <td><code>--{token.name}</code></td>
+            <td>{token.value}</td>
+            <td>{narrow.get(token.name) ?? '·'}</td>
+            <td>{token.note}{token.value.endsWith('px') && <span class="bar" style={`width: min(var(--${token.name}), 100%)`}></span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="ds-section">
+    <div class="section-heading"><h2>Components</h2><span class="ds-note">src/components</span></div>
+    <div class="specimens">
+      <div class="specimen"><span class="ds-label">SiteStatus</span><SiteStatus /></div>
+      <div class="specimen"><span class="ds-label">StatusLine</span><StatusLine><time>04 December 2026</time> <span class="sep">·</span> updated <time>06 December 2026</time></StatusLine></div>
+      <div class="specimen"><span class="ds-label">TagChips</span><TagChips tags={['homelab', 'htb', 'research']} /></div>
+      <div class="specimen"><span class="ds-label">Button</span><a class="button-link" href="#">Browse posts <span aria-hidden="true">↗</span></a></div>
+      <div class="specimen">
+        <span class="ds-label">Glyph decode · scramble.ts</span>
+        <p class="page-title ds-decode">decode me</p>
+        <button class="button-link ds-replay" type="button">Replay</button>
+      </div>
+      {posts[0] && <div class="specimen"><span class="ds-label">PostRow · lines 2</span><PostRow post={posts[0]} level="h3" lines={2} /></div>}
+      <div class="specimen"><span class="ds-label">Backdrop + PageHeader + PageLayout</span><p class="ds-body ds-muted">The top of this page.</p></div>
+    </div>
+  </section>
+</PageLayout>
+<script>
+  import { decode, scrambleOnHover } from '../scripts/scramble';
+
+  const target = document.querySelector<HTMLElement>('.ds-decode');
+  document.querySelector('.ds-replay')?.addEventListener('click', () => { if (target) decode(target); });
+  scrambleOnHover(document.querySelectorAll<HTMLElement>('.post-row'), '.post-title');
+</script>
+<style>
+  .ds-section { margin-bottom: 72px; }
+  .ds-note, .ds-label { color: var(--muted); font: .62rem var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+  .ds-sub { margin: 32px 0 14px; color: var(--muted); font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  code { color: var(--deep); font: .72rem var(--mono); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-top: 22px; }
+  .swatch { display: grid; gap: 6px; }
+  .swatch .chip { height: 64px; border: 1px solid var(--line); }
+  .specimens { display: grid; gap: 0; }
+  .specimen { display: grid; justify-items: start; gap: 12px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .specimen > .ds-flat, .specimen > :global(.post-row) { justify-self: stretch; }
+  .specimen .page-title { margin: 0; }
+  .ds-flat { margin: 0; }
+  .ds-body { max-width: 560px; margin: 0; line-height: 1.6; }
+  .ds-muted { color: var(--muted); }
+  .ds-replay { justify-self: start; cursor: pointer; background: transparent; }
+  .ds-table { width: 100%; margin-top: 12px; border-collapse: collapse; font: .7rem var(--mono); }
+  .ds-table th { padding: 10px 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 400; text-align: left; text-transform: uppercase; }
+  .ds-table td { padding: 12px 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); color: var(--ink); vertical-align: top; }
+  .bar { display: block; height: 4px; margin-top: 8px; background: linear-gradient(90deg, var(--signal), var(--violet)); }
+  @media (max-width: 640px) { .ds-table th:nth-child(4), .ds-table td:nth-child(4) { display: none; } }
+</style>

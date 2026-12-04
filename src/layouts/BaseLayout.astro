@@ -2,7 +2,7 @@
 import { siteCopy } from '../config/site';
 import '../styles/global.css';
 
-const { title = siteCopy.defaultTitle, description = siteCopy.defaultDescription } = Astro.props;
+const { title = siteCopy.defaultTitle, description = siteCopy.defaultDescription, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const onPosts = Astro.url.pathname.startsWith(`${base}blog`);
 ---
@@ -12,6 +12,7 @@ const onPosts = Astro.url.pathname.startsWith(`${base}blog`);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

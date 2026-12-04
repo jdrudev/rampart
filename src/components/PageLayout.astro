@@ -12,13 +12,15 @@ interface Props {
   eyebrowHref?: string;
   titleClass?: string;
   titleLabel?: string;
+  /** Ask search engines not to index the page. */
+  noindex?: boolean;
   /** Let the body run wider than the shell (it then sets its own width). */
   wide?: boolean;
 }
 
-const { title, description, eyebrow, eyebrowHref, titleClass, titleLabel, wide = false } = Astro.props;
+const { title, description, eyebrow, eyebrowHref, titleClass, titleLabel, noindex = false, wide = false } = Astro.props;
 ---
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={noindex}>
   <PageHeader eyebrow={eyebrow} eyebrowHref={eyebrowHref} titleClass={titleClass} titleLabel={titleLabel}>
     <slot name="title" slot="title" />
     <slot name="after" slot="after" />
