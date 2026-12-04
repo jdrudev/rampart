@@ -7,3 +7,6 @@ npm-debug.log*
 
 # Container test output (compose.yaml)
 test-results/
+
+# Local design notes (not published)
+DESIGN.md
