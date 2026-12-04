@@ -1,0 +1,19 @@
+# Local tests run only in this container, never on the host:
+#   docker compose run --rm test
+# The repo is mounted read-only and copied in; results land in ./test-results.
+services:
+  test:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble # keep in step with @playwright/test in package.json
+    init: true
+    ipc: host
+    environment:
+      RAMPART_CONTAINER: "1"
+      CI: "1"
+    volumes:
+      - ./:/src:ro
+      - ./test-results:/out
+      - npm-cache:/root/.npm
+    command: ["bash", "/src/scripts/container-test.sh"]
+
+volumes:
+  npm-cache:

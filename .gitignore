@@ -4,3 +4,6 @@ dist/
 content/
 npm-debug.log*
 .DS_Store
+
+# Container test output (compose.yaml)
+test-results/

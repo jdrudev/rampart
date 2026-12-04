@@ -4,5 +4,5 @@
     "allowJs": true,
     "checkJs": true
   },
-  "exclude": ["dist", "scripts"]
+  "exclude": ["dist", "scripts", "tests/e2e", "playwright.config.ts"]
 }

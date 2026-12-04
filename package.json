@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "content": "node scripts/prepare-content.mjs",
-    "test": "node --test scripts/prepare-content.test.mjs"
+    "test": "node --test scripts/prepare-content.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.0",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@playwright/test": "1.65.2",
     "typescript": "^5.9.2"
   }
 }

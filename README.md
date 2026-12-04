@@ -10,19 +10,19 @@ I write posts in Obsidian. The vault lives in a private repo, and anything I wan
 
 ## Running it locally
 
-```bash
-npm install
-npm run content -- tests/fixtures/public   # or the path to the vault's public/ folder
-npm run dev
-```
-
-Checks:
+Everything runs in a container; nothing is installed on the host. With Docker running:
 
 ```bash
-npm test
-npm run check
-npm run build
+docker compose run --rm test
 ```
+
+That copies the repo into the [Playwright image](https://playwright.dev/docs/docker), then runs the unit tests, `astro check`, a build from the sample posts in `tests/fixtures/public`, and the browser tests in `tests/e2e`. Results land in `test-results/`: `report/index.html` for the full report and `screens/` for screenshots of each page on desktop and mobile.
+
+The browser tests check that every page uses the page template, that the fonts load, and that the header, eyebrow and title sit in exactly the same place on every page. The image version in `compose.yaml` must match `@playwright/test` in `package.json`.
+
+## Adding a page
+
+Build new pages on `src/components/PageLayout.astro`, not `BaseLayout` directly. It draws the backdrop, eyebrow, title and spacing every page shares. Colours, widths and spacing come from the tokens at the top of `src/styles/global.css`.
 
 ## Post frontmatter
 
