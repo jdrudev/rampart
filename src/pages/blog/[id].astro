@@ -22,8 +22,8 @@ const longDate = (date: Date) => date.toLocaleDateString('en-GB', { day: '2-digi
       <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
       {post.data.updated && <><span class="sep">·</span> updated <time datetime={post.data.updated.toISOString()}>{longDate(post.data.updated)}</time></>}
     </StatusLine>
-    {post.data.tags.length > 0 && <div class="actions"><TagChips tags={post.data.tags} /></div>}
   </Fragment>
+  <TagChips slot="toolbar" tags={post.data.tags} />
 
   <div class="article-layout">
     <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><nav><ul id="article-toc"></ul></nav></aside>

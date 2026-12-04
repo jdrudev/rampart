@@ -68,6 +68,40 @@ test('header, eyebrow and title line up across pages', async ({ page }) => {
   }
 });
 
+// The header is at least --page-head-height tall with the toolbar pinned to its bottom, so the rule and
+// the toolbar sit on the same line on every page. If this fails, a page outgrew the token: raise it.
+// Post pages are the exception: a long title or description grows the header, never shrinks it.
+test('header rule and toolbar line up across pages', async ({ page }) => {
+  const paths = await pages(page);
+  const read = () => page.evaluate(() => {
+    const header = document.querySelector('[data-page-header]')!.getBoundingClientRect();
+    const toolbar = document.querySelector('[data-toolbar]')!;
+    const box = toolbar.getBoundingClientRect();
+    const shown = getComputedStyle(toolbar).display !== 'none';
+    return { rule: header.bottom + window.scrollY, toolbar: shown ? { top: box.top + window.scrollY, bottom: box.bottom + window.scrollY, height: box.height } : null };
+  });
+  await open(page, paths.home);
+  const home = await read();
+  expect(home.toolbar, 'home has a toolbar').not.toBeNull();
+  for (const [name, path] of Object.entries(paths)) {
+    await open(page, path);
+    const current = await read();
+    if (name === 'post') {
+      expect(current.rule, `post: header no shorter than home (${current.rule} vs ${home.rule})`).toBeGreaterThanOrEqual(home.rule - TOLERANCE);
+      continue;
+    }
+    expect(Math.abs(current.rule - home.rule), `${name}: header rule y (${current.rule} vs home ${home.rule})`).toBeLessThanOrEqual(TOLERANCE);
+    if (!current.toolbar) continue;
+    expect(Math.abs(current.toolbar.bottom - home.toolbar!.bottom), `${name}: toolbar bottom (${current.toolbar.bottom} vs home ${home.toolbar!.bottom})`).toBeLessThanOrEqual(TOLERANCE);
+    // One-row toolbars also share a top; a toolbar that wraps (posts on mobile) grows upwards.
+    if (Math.abs(current.toolbar.height - home.toolbar!.height) <= TOLERANCE) {
+      expect(Math.abs(current.toolbar.top - home.toolbar!.top), `${name}: toolbar top (${current.toolbar.top} vs home ${home.toolbar!.top})`).toBeLessThanOrEqual(TOLERANCE);
+    }
+  }
+  await open(page, paths.posts);
+  await expect(page.locator('[data-toolbar] #post-search'), 'posts search sits in the toolbar').toHaveCount(1);
+});
+
 test('home and posts share the same eyebrow and status line', async ({ page }) => {
   const read = async (path: string) => {
     await open(page, path);

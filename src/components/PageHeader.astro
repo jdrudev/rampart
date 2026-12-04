@@ -1,6 +1,7 @@
 ---
-// The top of every page: backdrop, eyebrow, title, then anything in the "after" slot
-// (in this order when used: .lede, <StatusLine>, .actions). Spacing comes from the tokens in global.css.
+// The top of every page: backdrop, eyebrow, title, anything in the "after" slot, then the toolbar.
+// "after" holds .lede then <StatusLine>; "toolbar" holds the page's controls and sits at the bottom of a
+// fixed-height header (--page-head-height). Spacing comes from the tokens in global.css.
 import Backdrop from './Backdrop.astro';
 import { siteCopy } from '../config/site';
 
@@ -22,5 +23,6 @@ const { eyebrow = siteCopy.eyebrow, eyebrowHref, titleClass, titleLabel } = Astr
     <p class="eyebrow" data-eyebrow>{eyebrowHref ? <a href={eyebrowHref}>← {eyebrow}</a> : eyebrow}</p>
     <h1 class:list={['page-title', titleClass]} aria-label={titleLabel} data-page-title><slot name="title" /></h1>
     <slot name="after" />
+    <div class="toolbar" data-toolbar><slot name="toolbar" /></div>
   </header>
 </Backdrop>

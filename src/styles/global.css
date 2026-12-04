@@ -10,11 +10,12 @@
   --gutter: 40px;          /* total side margin on narrow screens */
   --title-size: clamp(3rem, 6.5vw, 6rem);
   --page-top: 80px;        /* header rule to eyebrow */
+  --page-head-height: 460px;/* page header, top to its bottom rule: the same on every page */
   --page-head-bottom: 48px;/* last header line to the header's bottom rule */
   --page-body-top: 40px;   /* header's bottom rule to the first content */
   --page-bottom: 120px;
 }
-@media (max-width: 640px) { :root { --gutter: 32px; --page-top: 55px; --page-head-bottom: 36px; --page-body-top: 32px; --page-bottom: 90px; } }
+@media (max-width: 640px) { :root { --gutter: 32px; --page-top: 55px; --page-head-height: 402px; --page-head-bottom: 36px; --page-body-top: 32px; --page-bottom: 90px; } }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
@@ -37,13 +38,17 @@ a { color: inherit; }
 
 /* Page template (src/components/PageHeader.astro, PageLayout.astro) */
 .shell { width: min(var(--shell), calc(100% - var(--gutter))); margin-inline: auto; }
-.page-header { padding: var(--page-top) 0 var(--page-head-bottom); border-bottom: 1px solid var(--line); }
-/* Fixed height, so a glyph from a fallback font (like the ← on posts) can't nudge the title down. */
+/* At least --page-head-height tall, so the rule doesn't move between pages; a long title can still grow it. */
+.page-header { display: flex; flex-direction: column; min-height: var(--page-head-height); padding: var(--page-top) 0 var(--page-head-bottom); border-bottom: 1px solid var(--line); }
+/* Fixed height, so a glyph from a fallback font (like the ← on posts) can't nudge the title down. */
 .page-header .eyebrow { margin: 0; height: 16px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .page-title { margin: 20px 0 0; font-size: var(--title-size); line-height: .98; letter-spacing: -.07em; text-wrap: balance; }
 .page-header .lede { max-width: 520px; margin: 22px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 .page-header .status { margin: 22px 0 0; }
-.page-header .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 26px 0 0; }
+/* Toolbar: the page's controls, pinned to the bottom of the header so it sits on the same line on every
+   page; spare height goes above it. A 40px row (plus 26px above) so a button and a search bar line up. */
+.page-header .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 66px; margin-top: auto; padding-top: 26px; }
+.page-header .toolbar:empty { display: none; }
 .page-body { padding: var(--page-body-top) 0 var(--page-bottom); }
 
 .eyebrow { color: var(--muted); font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }

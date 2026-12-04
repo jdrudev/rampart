@@ -17,8 +17,7 @@ const words = siteCopy.posts.titleWords;
     {words.map((word) => <span class="word-ghost">{word}</span>)}
   </span>
   <SiteStatus slot="after" />
-
-  <div class="controls">
+  <div slot="toolbar" class="controls">
     <label class="search">
       <span aria-hidden="true">⌕</span>
       <input id="post-search" type="search" aria-label="Search posts" placeholder={siteCopy.posts.searchPlaceholder} />
@@ -88,7 +87,8 @@ const words = siteCopy.posts.titleWords;
   scrambleOnHover(rows, '.post-title');
 </script>
 <style>
-  .controls { display: flex; justify-content: space-between; gap: 25px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  /* Sits in the page header's toolbar row, which sets the height and the rule below it. */
+  .controls { flex: 1; display: flex; justify-content: space-between; gap: 25px; align-items: center; }
   .search { display: flex; align-items: center; gap: 10px; min-width: 270px; color: var(--signal); font-size: 1.15rem; }
   /* Filter readout: "03 / 12 posts". Fixed-width digits, so it never shifts. */
   .search .count { flex: none; align-self: stretch; display: flex; align-items: center; gap: .5em; padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); font: .6rem var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
