@@ -24,6 +24,7 @@ const { title, description, eyebrow, eyebrowHref, titleClass, titleLabel, noinde
   <PageHeader eyebrow={eyebrow} eyebrowHref={eyebrowHref} titleClass={titleClass} titleLabel={titleLabel}>
     <slot name="title" slot="title" />
     <slot name="after" slot="after" />
+    <slot name="status" slot="status" />
     <slot name="toolbar" slot="toolbar" />
   </PageHeader>
   <div class:list={['page-body', { shell: !wide }]}>

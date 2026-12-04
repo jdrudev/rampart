@@ -10,10 +10,8 @@ const base = import.meta.env.BASE_URL;
 ---
 <PageLayout titleClass="gradient-text hero-title" titleLabel={siteCopy.home.title}>
   <Fragment slot="title">{siteCopy.home.title}</Fragment>
-  <Fragment slot="after">
-    <p class="lede">{siteCopy.home.introduction}</p>
-    <SiteStatus />
-  </Fragment>
+  <p slot="after" class="lede">{siteCopy.home.introduction}</p>
+  <SiteStatus slot="status" />
   <a slot="toolbar" class="button-link" href={`${base}blogs/`}>{siteCopy.home.browsePosts} <span aria-hidden="true">↗</span></a>
 
   <div class="section-heading"><h2>{siteCopy.home.recentPosts}</h2><a href={`${base}blogs/`}>{siteCopy.home.allPosts} →</a></div>

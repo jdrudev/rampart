@@ -26,10 +26,8 @@ const sampleTags = [...new Set(['homelab', 'htb', 'research', 'linux', 'networki
 ---
 <PageLayout title="Design | Rampart" description="Rampart design system." eyebrow="Design system / private" titleClass="gradient-text" noindex>
   <Fragment slot="title">Design</Fragment>
-  <Fragment slot="after">
-    <p class="lede">Every token and component, rendered from the real code. Built only in the test container, never deployed.</p>
-    <StatusLine>{tokens.length} tokens <span class="sep">·</span> {components} components <span class="sep">·</span> notes in <output>DESIGN.md</output></StatusLine>
-  </Fragment>
+  <p slot="after" class="lede">Every token and component, rendered from the real code. Built only in the test container, never deployed.</p>
+  <StatusLine slot="status">{tokens.length} tokens <span class="sep">·</span> {components} components <span class="sep">·</span> notes in <output>DESIGN.md</output></StatusLine>
 
   <section class="ds-section">
     <div class="section-heading"><h2>Colour</h2><span class="ds-note">from global.css</span></div>

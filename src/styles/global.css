@@ -45,10 +45,14 @@ a { color: inherit; }
 .page-title { margin: 20px 0 0; font-size: var(--title-size); line-height: .98; letter-spacing: -.07em; text-wrap: balance; }
 .page-header .lede { max-width: 520px; margin: 22px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 .page-header .status { margin: 22px 0 0; }
-/* Toolbar: the page's controls, pinned to the bottom of the header so it sits on the same line on every
-   page; spare height goes above it. A 40px row (plus 26px above) so a button and a search bar line up. */
-.page-header .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 66px; margin-top: auto; padding-top: 26px; }
-.page-header .toolbar:empty { display: none; }
+/* Toolbar, pinned to the bottom of the header so it sits on the same line on every page; spare height goes
+   above it. Two rows: the status line, then the page's controls in a 40px row so a button and a search bar
+   line up. An empty row, or a toolbar with nothing in it, is hidden. */
+.page-header .toolbar { display: flex; flex-direction: column; gap: 14px; margin-top: auto; padding-top: 26px; }
+.page-header .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 40px; }
+.page-header .toolbar .status { margin: 0; }
+.page-header .toolbar-status:empty, .page-header .toolbar-controls:empty { display: none; }
+.page-header .toolbar:not(:has(> :not(:empty))) { display: none; }
 .page-body { padding: var(--page-body-top) 0 var(--page-bottom); }
 
 .eyebrow { color: var(--muted); font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }

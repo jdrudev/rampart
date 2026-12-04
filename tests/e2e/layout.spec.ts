@@ -102,6 +102,27 @@ test('header rule and toolbar line up across pages', async ({ page }) => {
   await expect(page.locator('[data-toolbar] #post-search'), 'posts search sits in the toolbar').toHaveCount(1);
 });
 
+// The status line is the toolbar's top row, so it sits at the same height on home and posts. When the
+// posts controls wrap onto two lines (mobile) the toolbar grows upwards and the status rises with it.
+test('status line sits in the toolbar, level across home and posts', async ({ page }) => {
+  const paths = await pages(page);
+  const read = () => page.evaluate(() => {
+    const status = document.querySelector('[data-toolbar-status] .status')?.getBoundingClientRect();
+    const controls = document.querySelector('[data-toolbar-controls]')!.getBoundingClientRect();
+    return { status: status ? status.top + window.scrollY : null, controls: controls.height };
+  });
+  const found: Record<string, { status: number | null; controls: number }> = {};
+  for (const [name, path] of Object.entries(paths)) {
+    await open(page, path);
+    found[name] = await read();
+    expect(found[name].status, `${name}: status line is in the toolbar`).not.toBeNull();
+  }
+  const { home, posts } = found;
+  if (Math.abs(home!.controls - posts!.controls) <= TOLERANCE) {
+    expect(Math.abs(posts!.status! - home!.status!), `status y (posts ${posts!.status} vs home ${home!.status})`).toBeLessThanOrEqual(TOLERANCE);
+  }
+});
+
 test('home and posts share the same eyebrow and status line', async ({ page }) => {
   const read = async (path: string) => {
     await open(page, path);

@@ -16,7 +16,7 @@ const words = siteCopy.posts.titleWords;
     <span class="scramble gradient-text" data-words={JSON.stringify(words)}>{words[0]}</span>
     {words.map((word) => <span class="word-ghost">{word}</span>)}
   </span>
-  <SiteStatus slot="after" />
+  <SiteStatus slot="status" />
   <div slot="toolbar" class="controls">
     <label class="search">
       <span aria-hidden="true">⌕</span>
