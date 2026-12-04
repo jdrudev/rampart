@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import remarkObsidianCallouts from './src/plugins/remark-obsidian-callouts.mjs';
 
 // The /design/ style page is private: it's only built when RAMPART_DESIGN=1, which only the test
@@ -23,7 +24,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [mdx(), designPage],
   markdown: {
-    remarkPlugins: [remarkObsidianCallouts],
+    processor: unified({ remarkPlugins: [remarkObsidianCallouts] }),
     shikiConfig: { theme: 'github-dark' }
   }
 });
