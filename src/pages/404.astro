@@ -62,7 +62,7 @@ const base = import.meta.env.BASE_URL;
   @media (prefers-reduced-motion: no-preference) {
     .glitch::before { animation: slice-a 3.6s steps(1, end) infinite; }
     .glitch::after { animation: slice-b 3.6s steps(1, end) infinite; }
-    .glitch-text { display: inline-block; animation: shimmer 14s ease-in-out infinite alternate, jolt 3.6s steps(1, end) infinite; }
+    .glitch-text { display: inline-block; animation: shimmer 15s var(--clock-delay) ease-in-out infinite alternate, jolt 3.6s steps(1, end) infinite; }
   }
   @keyframes slice-a {
     0%, 84%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none; }

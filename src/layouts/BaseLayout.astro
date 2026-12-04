@@ -12,6 +12,7 @@ const onPosts = Astro.url.pathname.startsWith(`${base}blog`);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <script is:inline>document.documentElement.style.setProperty('--clock', String(Date.now() / 1000 % 86400));</script>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>

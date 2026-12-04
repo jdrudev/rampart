@@ -75,8 +75,13 @@ a { color: inherit; }
 .glyph.g4 { color: color-mix(in srgb, var(--ink) 20%, var(--paper)); filter: blur(.8px); }
 .glyph.g5 { color: color-mix(in srgb, var(--signal) 45%, var(--paper)); }
 
-/* Drifting gradient text. The padding keeps the last letter and descenders inside the painted box. */
-.gradient-text { padding-right: .12em; padding-bottom: .14em; margin-right: -.12em; margin-bottom: -.14em; background: linear-gradient(100deg, var(--deep) 0%, var(--accent) 30%, var(--signal) 60%, var(--violet) 85%, var(--accent) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 14s ease-in-out infinite alternate; }
+/* Shared animation clock. BaseLayout sets --clock to the seconds into the UTC day before the page is
+   drawn. A looping animation given this delay starts where it would be had it never stopped, so it
+   doesn't restart on every page. Its full cycle must divide 86,400s exactly. */
+:root { --clock-delay: calc(var(--clock, 0) * -1s); }
+
+/* Drifting gradient text (15s each way, a 30s cycle). The padding keeps the last letter and descenders inside the painted box. */
+.gradient-text { padding-right: .12em; padding-bottom: .14em; margin-right: -.12em; margin-bottom: -.14em; background: linear-gradient(100deg, var(--deep) 0%, var(--accent) 30%, var(--signal) 60%, var(--violet) 85%, var(--accent) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 15s var(--clock-delay) ease-in-out infinite alternate; }
 @keyframes shimmer { to { background-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) { .gradient-text { animation: none; } }
 
