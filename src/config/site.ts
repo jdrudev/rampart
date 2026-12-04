@@ -4,6 +4,8 @@ export const siteCopy = {
   /** Meta description for pages without their own (the 404 page). Pages with a description show it as their lede. */
   defaultDescription: 'A digital garden for building a career in cybersecurity through hands-on work, research, and reflection.',
   navigation: { posts: 'Posts' },
+  /** Header search (src/components/HeaderSearch.astro). */
+  search: { label: 'Search posts', placeholder: 'Search', viewAll: 'View all', result: 'result', noMatch: 'no posts match' },
   github: { handle: 'jdrudev', url: 'https://github.com/jdrudev' },
   footer: { label: 'jdru.dev' },
   /** Eyebrow on every page that doesn't set its own. */

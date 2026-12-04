@@ -24,7 +24,8 @@ a { color: inherit; }
 
 /* Site header and footer */
 .site-header, .site-footer { width: min(var(--frame), calc(100% - var(--gutter) - 8px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
-.site-header { padding: 26px 0; border-bottom: 1px solid var(--line); }
+.site-header { position: relative; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.site-tools { display: flex; align-items: center; gap: 22px; }
 .wordmark { color: var(--ink); font-weight: 700; font-size: .82rem; text-decoration: none; letter-spacing: .16em; }
 .brand { display: flex; align-items: center; gap: 16px; }
 .brand-rule { width: 1px; height: 12px; background: var(--line); }

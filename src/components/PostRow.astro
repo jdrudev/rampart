@@ -3,6 +3,7 @@
 import type { CollectionEntry } from 'astro:content';
 import TagChips from './TagChips.astro';
 import { formatDate } from '../utils/format';
+import { searchText } from '../scripts/post-search';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -15,7 +16,7 @@ interface Props {
 const { post, level = 'h2', lines = 3 } = Astro.props;
 const Heading = level;
 ---
-<a class="post-row" data-tags={post.data.tags.join(',')} href={`${import.meta.env.BASE_URL}blog/${post.id}/`}>
+<a class="post-row" data-tags={post.data.tags.join(',')} data-search={searchText(post.data)} href={`${import.meta.env.BASE_URL}blog/${post.id}/`}>
   <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
   <div>
     <Heading class="post-title">{post.data.title}</Heading>

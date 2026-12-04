@@ -30,12 +30,11 @@ const words = siteCopy.posts.titleWords;
 </PageLayout>
 <script>
   import { decode, scrambleOnHover, scrambleTo } from '../../scripts/scramble';
+  import { matches, normaliseQuery } from '../../scripts/post-search';
 
   const search = document.querySelector<HTMLInputElement>('#post-search');
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter')];
   const rows = [...document.querySelectorAll<HTMLAnchorElement>('.post-row')];
-  // Read once: a hover scramble briefly fills titles with glyphs.
-  const rowText = new Map(rows.map((row): [HTMLAnchorElement, string] => [row, row.textContent?.toLowerCase() ?? '']));
   const empty = document.querySelector<HTMLElement>('#empty');
   const visibleCount = document.querySelector<HTMLOutputElement>('#visible-count');
   const count = visibleCount?.parentElement;
@@ -43,12 +42,13 @@ const words = siteCopy.posts.titleWords;
   let selected = 'all';
   let selectedHue = '';
   function filterPosts() {
-    const query = search?.value.trim().toLowerCase() ?? '';
+    const query = normaliseQuery(search?.value ?? '');
     let visible = 0;
     rows.forEach((row) => {
-      const matches = (!query || (rowText.get(row) ?? '').includes(query)) && (selected === 'all' || row.dataset.tags?.split(',').includes(selected));
-      row.hidden = !matches;
-      if (matches) visible += 1;
+      // Same text and matching as the header search (post-search.ts), precomputed on each row.
+      const shown = matches(row.dataset.search ?? '', query) && (selected === 'all' || row.dataset.tags?.split(',').includes(selected));
+      row.hidden = !shown;
+      if (shown) visible += 1;
     });
     if (empty) empty.hidden = visible !== 0;
     // Readout colour: muted unfiltered, the tag's hue for a tag, --signal for a search, dim for none.
@@ -66,6 +66,12 @@ const words = siteCopy.posts.titleWords;
     }
   }
   search?.addEventListener('input', filterPosts);
+  // /blogs/?q=term, from the header search's "View all": start with that search filled in.
+  const initial = new URLSearchParams(window.location.search).get('q');
+  if (search && initial) {
+    search.value = initial;
+    filterPosts();
+  }
   buttons.forEach((button) => button.addEventListener('click', () => {
     selected = button.dataset.tag ?? 'all';
     selectedHue = button.style.getPropertyValue('--hue');

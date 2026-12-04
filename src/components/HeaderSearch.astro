@@ -1,0 +1,205 @@
+---
+// Site-wide post search in the header, with a dropdown of results. Matches exactly as the posts page
+// filter does (src/scripts/post-search.ts), against search.json, which it loads on first use.
+// Desktop: a compact field. Mobile: an icon that opens a full-width bar under the header.
+// Keys: "/" or Ctrl/⌘+K focuses it; ↑ ↓ pick a result, Enter opens it, Esc closes.
+import { siteCopy } from '../config/site';
+
+const base = import.meta.env.BASE_URL;
+const copy = siteCopy.search;
+---
+<div class="header-search" data-header-search data-index={`${base}search.json`} data-all={`${base}blogs/`} data-copy={JSON.stringify(copy)}>
+  <button class="hs-toggle" type="button" aria-label={copy.label} aria-expanded="false" aria-controls="hs-field" data-hs-toggle>⌕</button>
+  <div class="hs-field" id="hs-field">
+    <span class="hs-icon" aria-hidden="true">⌕</span>
+    <input id="hs-input" type="search" role="combobox" aria-label={copy.label} aria-expanded="false" aria-controls="hs-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder={copy.placeholder} data-hs-input />
+    <kbd class="hs-key" aria-hidden="true">/</kbd>
+  </div>
+  <div class="hs-panel" data-hs-panel hidden>
+    <ul class="hs-list" id="hs-list" role="listbox" aria-label={copy.label} data-hs-list></ul>
+    <p class="hs-empty status" data-hs-empty hidden></p>
+    <a class="hs-all" data-hs-all hidden></a>
+  </div>
+  <p class="sr-only" aria-live="polite" data-hs-live></p>
+</div>
+<script>
+  import { search, type SearchEntry } from '../scripts/post-search';
+  import { tagHue } from '../utils/tag-hue';
+  import { formatDate } from '../utils/format';
+
+  const MAX = 6;
+  const root = document.querySelector<HTMLElement>('[data-header-search]');
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-hs-input]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-hs-toggle]')!;
+    const panel = root.querySelector<HTMLElement>('[data-hs-panel]')!;
+    const list = root.querySelector<HTMLUListElement>('[data-hs-list]')!;
+    const empty = root.querySelector<HTMLElement>('[data-hs-empty]')!;
+    const all = root.querySelector<HTMLAnchorElement>('[data-hs-all]')!;
+    const live = root.querySelector<HTMLElement>('[data-hs-live]')!;
+    const copy = JSON.parse(root.dataset.copy ?? '{}') as Record<string, string>;
+    let entries: SearchEntry[] | null = null;
+    let loading: Promise<void> | null = null;
+    let active = -1;
+
+    const load = () => (loading ??= fetch(root.dataset.index!).then((response) => response.json()).then((data: SearchEntry[]) => { entries = data; }).catch(() => { entries = []; }));
+
+    // The title with each match wrapped in <mark>, built from text nodes so nothing is parsed as HTML.
+    const highlight = (text: string, query: string) => {
+      const out = document.createDocumentFragment();
+      const lower = text.toLowerCase();
+      let at = 0;
+      for (let hit = lower.indexOf(query); query && hit !== -1; hit = lower.indexOf(query, at)) {
+        out.append(text.slice(at, hit));
+        const mark = document.createElement('mark');
+        mark.textContent = text.slice(hit, hit + query.length);
+        out.append(mark);
+        at = hit + query.length;
+      }
+      out.append(text.slice(at));
+      return out;
+    };
+
+    const options = () => [...list.querySelectorAll<HTMLLIElement>('[role="option"]')];
+    const setActive = (index: number) => {
+      const items = options();
+      active = items.length ? (index + items.length) % items.length : -1;
+      items.forEach((item, i) => item.setAttribute('aria-selected', String(i === active)));
+      if (active >= 0) {
+        input.setAttribute('aria-activedescendant', items[active]!.id);
+        items[active]!.scrollIntoView({ block: 'nearest' });
+      } else input.removeAttribute('aria-activedescendant');
+    };
+
+    const open = (show: boolean) => {
+      panel.hidden = !show;
+      input.setAttribute('aria-expanded', String(show));
+    };
+
+    const render = () => {
+      const raw = input.value;
+      const query = raw.trim().toLowerCase();
+      if (!query || !entries) { open(false); list.replaceChildren(); live.textContent = ''; return; }
+      const found = search(entries, raw);
+      list.replaceChildren(...found.slice(0, MAX).map((entry, i) => {
+        const item = document.createElement('li');
+        item.id = `hs-option-${i}`;
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', 'false');
+        const link = document.createElement('a');
+        link.href = entry.url;
+        link.tabIndex = -1;
+        const date = document.createElement('time');
+        date.dateTime = entry.date;
+        date.textContent = formatDate(new Date(entry.date));
+        const title = document.createElement('span');
+        title.className = 'hs-title';
+        title.append(highlight(entry.title, query));
+        link.append(date, title);
+        if (entry.description) {
+          const description = document.createElement('span');
+          description.className = 'hs-description';
+          description.textContent = entry.description;
+          link.append(description);
+        }
+        if (entry.tags.length) {
+          const chips = document.createElement('span');
+          chips.className = 'chips';
+          chips.append(...entry.tags.map((tag) => {
+            const chip = document.createElement('span');
+            chip.style.setProperty('--hue', String(tagHue(tag)));
+            chip.textContent = tag;
+            return chip;
+          }));
+          link.append(chips);
+        }
+        item.append(link);
+        item.addEventListener('pointermove', () => { if (active !== i) setActive(i); });
+        return item;
+      }));
+      empty.hidden = found.length > 0;
+      empty.textContent = `~$ ${copy.noMatch} "${raw.trim()}"`;
+      all.hidden = found.length === 0;
+      all.href = `${root.dataset.all}?q=${encodeURIComponent(raw.trim())}`;
+      all.textContent = `${copy.viewAll} ${found.length} ${copy.result}${found.length === 1 ? '' : 's'} →`;
+      live.textContent = found.length ? `${found.length} ${copy.result}${found.length === 1 ? '' : 's'}` : empty.textContent;
+      active = -1;
+      setActive(-1);
+      open(true);
+    };
+
+    const expand = (show: boolean) => {
+      root.classList.toggle('open', show);
+      toggle.setAttribute('aria-expanded', String(show));
+    };
+    const close = () => { open(false); expand(false); };
+    const focus = () => { expand(true); input.focus(); input.select(); load().then(render); };
+
+    input.addEventListener('focus', () => { load().then(render); });
+    input.addEventListener('input', () => { load().then(render); });
+    input.addEventListener('keydown', (event) => {
+      const items = options();
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!items.length) return;
+        event.preventDefault();
+        setActive(active === -1 && event.key === 'ArrowUp' ? -1 : active + (event.key === 'ArrowDown' ? 1 : -1));
+      } else if (event.key === 'Enter') {
+        const target = items[active]?.querySelector('a') ?? (all.hidden ? null : all);
+        if (target) { event.preventDefault(); window.location.href = target.href; }
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        if (!panel.hidden) open(false);
+        else { input.blur(); close(); }
+      }
+    });
+    toggle.addEventListener('click', () => (root.classList.contains('open') ? close() : focus()));
+    document.addEventListener('pointerdown', (event) => { if (!root.contains(event.target as Node)) close(); });
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement;
+      const typing = target.closest('input, textarea, select, [contenteditable="true"]');
+      if ((event.key === '/' && !typing) || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) {
+        event.preventDefault();
+        focus();
+      }
+    });
+  }
+</script>
+<style>
+  .header-search { position: static; display: flex; align-items: center; }
+  /* Field: a compact row that doesn't change the header's height (negative margins absorb it). */
+  .hs-field { display: flex; align-items: center; gap: 8px; width: 210px; margin: -7px 0; padding: 5px 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 60%, transparent); transition: border-color .2s; }
+  .hs-field:focus-within { border-color: color-mix(in srgb, var(--signal) 55%, var(--line)); }
+  .hs-icon { color: var(--signal); font-size: .95rem; line-height: 1; }
+  .hs-field input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: .68rem var(--mono); caret-color: var(--signal); }
+  .hs-field input::placeholder { color: var(--muted); }
+  .hs-field input::-webkit-search-cancel-button { display: none; }
+  .hs-key { padding: 1px 5px; border: 1px solid var(--line); color: var(--muted); font: .58rem var(--mono); }
+  .hs-field:focus-within .hs-key { visibility: hidden; }
+  .hs-toggle { display: none; padding: 0; border: 0; background: transparent; color: var(--signal); font-size: 1.05rem; line-height: 1; cursor: pointer; }
+
+  /* Dropdown, under the header's right edge. */
+  .hs-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: min(460px, 100%); border: 1px solid color-mix(in srgb, var(--signal) 30%, var(--line)); background: var(--panel); box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+  .hs-panel[hidden] { display: none; }
+  .hs-list { max-height: min(420px, 60vh); overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+  .hs-list :global(li) { border-bottom: 1px solid var(--line); }
+  .hs-list :global(a) { display: grid; gap: 5px; padding: 12px 14px; text-decoration: none; }
+  .hs-list :global(li[aria-selected="true"] a) { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .hs-list :global(time) { color: var(--muted); font: .6rem var(--mono); text-transform: uppercase; }
+  .hs-list :global(.hs-title) { font-size: .95rem; font-weight: 600; letter-spacing: -.02em; }
+  .hs-list :global(li[aria-selected="true"] .hs-title) { color: var(--accent); }
+  .hs-list :global(mark) { background: transparent; color: var(--signal); }
+  .hs-list :global(.hs-description) { overflow: hidden; color: var(--muted); font-size: .8rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+  .hs-empty { margin: 0; padding: 14px; }
+  .hs-all { display: block; padding: 11px 14px; color: var(--muted); font: .62rem var(--mono); letter-spacing: .04em; text-decoration: none; text-transform: uppercase; }
+  .hs-all:hover, .hs-all:focus-visible { color: var(--accent); }
+  .hs-all[hidden] { display: none; }
+
+  /* Mobile: an icon; open, the field spans the header under its rule, with the results below it. */
+  @media (max-width: 640px) {
+    .hs-toggle { display: block; }
+    .hs-field { display: none; }
+    .header-search.open .hs-field { display: flex; position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 21; width: auto; margin: 0; padding: 10px 12px; background: var(--panel); }
+    .header-search.open .hs-key { display: none; }
+    .hs-panel { top: calc(100% + 8px + 44px); width: 100%; }
+  }
+</style>

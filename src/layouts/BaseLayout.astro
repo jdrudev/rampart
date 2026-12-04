@@ -1,6 +1,7 @@
 ---
 import { siteCopy } from '../config/site';
 import '../styles/global.css';
+import HeaderSearch from '../components/HeaderSearch.astro';
 
 const { title = siteCopy.defaultTitle, description = siteCopy.defaultDescription, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -28,9 +29,12 @@ const onPosts = Astro.url.pathname.startsWith(`${base}blog`);
           <span>{siteCopy.github.handle}</span>
         </a>
       </div>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href={`${base}blogs/`} aria-current={onPosts ? "page" : undefined}>{siteCopy.navigation.posts}</a>
-      </nav>
+      <div class="site-tools">
+        <HeaderSearch />
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href={`${base}blogs/`} aria-current={onPosts ? "page" : undefined}>{siteCopy.navigation.posts}</a>
+        </nav>
+      </div>
     </header>
     <main><slot /></main>
     <footer class="site-footer">
