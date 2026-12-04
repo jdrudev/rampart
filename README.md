@@ -20,6 +20,14 @@ That copies the repo into the [Playwright image](https://playwright.dev/docs/doc
 
 The browser tests check that every page uses the page template, that the fonts load, and that the header, eyebrow and title sit in exactly the same place on every page. The image version in `compose.yaml` must match `@playwright/test` in `package.json`.
 
+To browse the built site, private `/design/` page included:
+
+```bash
+docker compose up preview
+```
+
+Then open http://localhost:4321 (or `/design/`). It serves the sample posts and is published on `127.0.0.1` only, so nothing else on the network can reach it. Ctrl+C stops it. Run it again after a change to rebuild.
+
 ## Adding a page
 
 Build new pages on `src/components/PageLayout.astro`, not `BaseLayout` directly. It draws the backdrop, eyebrow, title and spacing every page shares. Colours, widths and spacing come from the tokens at the top of `src/styles/global.css`.
