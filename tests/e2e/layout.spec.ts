@@ -87,6 +87,44 @@ test('screenshots for review', async ({ page }, testInfo) => {
   }
 });
 
+// The 404 is the one page without the page header: the code is centred on screen instead.
+test('missing pages get the 404 page, centred in the site frame', async ({ page }, testInfo) => {
+  await open(page, '/');
+  const home = await measure(page);
+  const response = await page.goto('/no-such-page/');
+  expect(response?.status(), 'missing path returns 404').toBe(404);
+  await page.evaluate(() => document.fonts.ready);
+
+  const lost = await measure(page);
+  for (const part of ['wordmark', 'nav'] as const) {
+    expect(lost[part], `404: ${part} present`).not.toBeNull();
+    expect(Math.abs(lost[part]!.x - home[part]!.x), `404: ${part} x`).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs(lost[part]!.y - home[part]!.y), `404: ${part} y`).toBeLessThanOrEqual(TOLERANCE);
+  }
+
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveAttribute('aria-label', /404/);
+  await expect(page.locator('#missing-path')).toHaveText(/\/no-such-page\//);
+  await expect(page.locator('[data-not-found] a.home-link')).toHaveAttribute('href', '/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+  // Centred across the viewport, and all of it on the first screen.
+  const { title, viewport, actionsBottom } = await page.evaluate(() => {
+    const r = document.querySelector('.glitch')!.getBoundingClientRect();
+    return {
+      title: { centre: r.left + r.width / 2 },
+      viewport: { width: document.documentElement.clientWidth, height: window.innerHeight },
+      actionsBottom: document.querySelector('[data-not-found] .actions')!.getBoundingClientRect().bottom
+    };
+  });
+  // The gradient text's right padding (.12em) pulls the box's centre slightly right.
+  expect(Math.abs(title.centre - viewport.width / 2), '404 code centred').toBeLessThanOrEqual(12);
+  expect(actionsBottom, '404 content fits the first screen').toBeLessThanOrEqual(viewport.height);
+
+  const shot = await page.screenshot({ fullPage: true, path: `/out/screens/${testInfo.project.name}-404.png` });
+  await testInfo.attach(`${testInfo.project.name}-404`, { body: shot, contentType: 'image/png' });
+});
+
 test('the private design page is kept out of search engines', async ({ page }) => {
   await open(page, '/design/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

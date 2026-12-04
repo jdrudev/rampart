@@ -1,0 +1,90 @@
+---
+// GitHub Pages serves dist/404.html for any path that doesn't exist. The one page that skips
+// PageHeader: the code is the whole page, centred and enlarged between the site header and footer.
+// It's served at whatever path was missed, so every link here is root-absolute.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Backdrop from '../components/Backdrop.astro';
+import StatusLine from '../components/StatusLine.astro';
+import { siteCopy } from '../config/site';
+
+const copy = siteCopy.notFound;
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={copy.title} noindex>
+  <Backdrop>
+    <div class="lost" data-not-found>
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h1 class="lost-title" aria-label={copy.label}>
+        <span class="glitch" data-text={copy.code} aria-hidden="true"><span class="glitch-text gradient-text">{copy.code}</span></span>
+      </h1>
+      <StatusLine>{copy.command}<output id="missing-path"></output>: {copy.message}</StatusLine>
+      <div class="actions">
+        <a class="button-link home-link" href={base}><span aria-hidden="true">←</span> {copy.home}</a>
+        <a class="text-link" href={`${base}blogs/`}>{copy.posts} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </Backdrop>
+</BaseLayout>
+<script>
+  import { decode } from '../scripts/scramble';
+
+  const path = document.querySelector<HTMLOutputElement>('#missing-path');
+  if (path) {
+    let missing = location.pathname;
+    try { missing = decodeURI(missing); } catch { /* malformed escapes: show the path as sent */ }
+    path.textContent = ` ${missing}`;
+  }
+  const code = document.querySelector<HTMLElement>('.glitch-text');
+  if (code) decode(code);
+</script>
+<style>
+  /* Stretch the page between header and footer so the code sits in the middle of the screen. */
+  :global(body:has(.lost)) { display: flex; flex-direction: column; min-height: 100svh; }
+  :global(body:has(.lost) > main) { flex: 1; display: flex; }
+  :global(body:has(.lost) > main > .backdrop) { flex: 1; display: grid; place-items: center; }
+
+  .lost { display: flex; flex-direction: column; align-items: center; width: min(var(--shell), calc(100% - var(--gutter))); padding: var(--page-top) 0; text-align: center; }
+  .eyebrow { margin: 0; }
+  .lost-title { margin: 18px 0 0; font-size: clamp(7rem, 30vw, 17rem); line-height: .9; letter-spacing: -.07em; }
+  /* The status <p> comes from StatusLine, so it needs :global to take this page's spacing. */
+  .lost :global(.status) { margin: 26px 0 0; }
+  .lost output { word-break: break-all; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; margin: 30px 0 0; }
+  .text-link { color: var(--muted); font: 500 .7rem var(--mono); text-decoration: none; text-transform: uppercase; }
+  .text-link:hover, .text-link:focus-visible { color: var(--accent); }
+
+  /* Glitch: two copies of the code in --signal and --violet, sliced and knocked sideways in short
+     bursts every few seconds while the gradient original jolts. Off under reduced motion. */
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; padding-right: .12em; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+  .glitch::before { color: var(--signal); }
+  .glitch::after { color: var(--violet); }
+  @media (prefers-reduced-motion: no-preference) {
+    .glitch::before { animation: slice-a 3.6s steps(1, end) infinite; }
+    .glitch::after { animation: slice-b 3.6s steps(1, end) infinite; }
+    .glitch-text { display: inline-block; animation: shimmer 14s ease-in-out infinite alternate, jolt 3.6s steps(1, end) infinite; }
+  }
+  @keyframes slice-a {
+    0%, 84%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none; }
+    85% { opacity: .9; clip-path: inset(12% 0 62% 0); transform: translate(-.06em, 0); }
+    87% { opacity: .9; clip-path: inset(58% 0 18% 0); transform: translate(.05em, 0); }
+    89% { opacity: .9; clip-path: inset(34% 0 44% 0); transform: translate(-.03em, 0); }
+    91% { opacity: .9; clip-path: inset(80% 0 4% 0); transform: translate(.04em, 0); }
+    93% { opacity: .8; clip-path: inset(4% 0 82% 0); transform: translate(-.02em, 0); }
+    95% { opacity: 0; }
+  }
+  @keyframes slice-b {
+    0%, 85%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none; }
+    86% { opacity: .85; clip-path: inset(66% 0 12% 0); transform: translate(.06em, 0); }
+    88% { opacity: .85; clip-path: inset(20% 0 56% 0); transform: translate(-.05em, 0); }
+    90% { opacity: .85; clip-path: inset(46% 0 30% 0); transform: translate(.03em, 0); }
+    92% { opacity: .85; clip-path: inset(8% 0 76% 0); transform: translate(-.04em, 0); }
+    94% { opacity: 0; }
+  }
+  @keyframes jolt {
+    0%, 84%, 95%, 100% { transform: none; }
+    85% { transform: translate(.02em, 0) skewX(-6deg); }
+    88% { transform: translate(-.02em, 0) skewX(4deg); }
+    91% { transform: translate(.01em, 0); }
+  }
+</style>

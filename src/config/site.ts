@@ -23,5 +23,17 @@ export const siteCopy = {
     allFilter: 'All',
     emptySearch: 'No posts match that search.',
     backLink: 'All posts'
+  },
+  notFound: {
+    title: '404 | Rampart',
+    code: '404',
+    /** Accessible name for the glitching code. */
+    label: '404: page not found',
+    eyebrow: 'Error / Page not found',
+    /** Status line: "~$ cd /missing/path/: no such file or directory". */
+    command: 'cd',
+    message: 'no such file or directory',
+    home: 'Home',
+    posts: 'Browse posts'
   }
 } as const;
