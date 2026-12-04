@@ -1,6 +1,7 @@
 export const siteCopy = {
   siteName: 'RAMPART',
   defaultTitle: 'RAMPART',
+  /** Meta description for pages without their own (the 404 page). Pages with a description show it as their lede. */
   defaultDescription: 'A digital garden for building a career in cybersecurity through hands-on work, research, and reflection.',
   navigation: { posts: 'Posts' },
   github: { handle: 'jdrudev', url: 'https://github.com/jdrudev' },
@@ -9,6 +10,7 @@ export const siteCopy = {
   eyebrow: 'Home Lab / Research / HTB / Findings',
   home: {
     title: 'Rampart',
+    /** The homepage lede, and its meta description. */
     introduction: 'A working record of building a career in cybersecurity: home lab experiments, Hack The Box practice, research, ideas, and personal projects.',
     browsePosts: 'Browse posts',
     recentPosts: 'Recent posts',
@@ -17,6 +19,8 @@ export const siteCopy = {
   posts: {
     /** Accessible name for the posts title, which only shows the rotating word. */
     title: 'Posts',
+    /** The posts page lede, and its meta description. */
+    introduction: "Everything I've written up: home lab builds, Hack The Box boxes, research notes and side projects. Search it or filter by tag.",
     titleWords: ['Projects', 'Findings', 'Stuff', ':)', 'Writeups', "@('_')@"],
     searchPlaceholder: 'Search here ...',
     /** Filter readout: "03 / 12 posts". */

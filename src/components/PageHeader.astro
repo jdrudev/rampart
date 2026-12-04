@@ -1,5 +1,5 @@
 ---
-// The top of every page: backdrop, eyebrow, title, anything in the "after" slot (the .lede), then the toolbar.
+// The top of every page: backdrop, eyebrow, title, the lede, anything in the "after" slot, then the toolbar.
 // The toolbar sits at the bottom of a fixed-height header (--page-head-height) and has two rows: "status"
 // (a <SiteStatus> or <StatusLine>) above "toolbar" (the page's controls). Spacing comes from global.css tokens.
 import Backdrop from './Backdrop.astro';
@@ -14,14 +14,17 @@ interface Props {
   titleClass?: string;
   /** Accessible name for the <h1> when its visible text is animated. */
   titleLabel?: string;
+  /** Lede under the title. PageLayout passes the page's meta description, so the two always match. */
+  lede?: string;
 }
 
-const { eyebrow = siteCopy.eyebrow, eyebrowHref, titleClass, titleLabel } = Astro.props;
+const { eyebrow = siteCopy.eyebrow, eyebrowHref, titleClass, titleLabel, lede } = Astro.props;
 ---
 <Backdrop>
   <header class="page-header shell" data-page-header>
     <p class="eyebrow" data-eyebrow>{eyebrowHref ? <a href={eyebrowHref}>← {eyebrow}</a> : eyebrow}</p>
     <h1 class:list={['page-title', titleClass]} aria-label={titleLabel} data-page-title><slot name="title" /></h1>
+    {lede && <p class="lede" data-lede>{lede}</p>}
     <slot name="after" />
     <div class="toolbar" data-toolbar>
       <div class="toolbar-status" data-toolbar-status><slot name="status" /></div>

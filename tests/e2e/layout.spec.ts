@@ -123,6 +123,18 @@ test('status line sits in the toolbar, level across home and posts', async ({ pa
   }
 });
 
+// PageLayout uses one description for the meta tag and the lede, so search results and link previews say
+// what the page says.
+test('meta description matches the visible lede', async ({ page }) => {
+  for (const [name, path] of Object.entries(await pages(page))) {
+    await open(page, path);
+    const meta = await page.locator('meta[name="description"]').getAttribute('content');
+    const lede = page.locator('[data-lede]');
+    await expect(lede, `${name}: has a lede`).toHaveCount(1);
+    expect(meta, `${name}: meta description`).toBe((await lede.innerText()).trim());
+  }
+});
+
 test('home and posts share the same eyebrow and status line', async ({ page }) => {
   const read = async (path: string) => {
     await open(page, path);

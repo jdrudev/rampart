@@ -6,6 +6,7 @@ import PageHeader from './PageHeader.astro';
 
 interface Props {
   title?: string;
+  /** Meta description, also shown as the lede under the title, so the two always match. */
   description?: string;
   eyebrow?: string;
   /** Makes the eyebrow a link, e.g. back to the posts list. */
@@ -21,7 +22,7 @@ interface Props {
 const { title, description, eyebrow, eyebrowHref, titleClass, titleLabel, noindex = false, wide = false } = Astro.props;
 ---
 <BaseLayout title={title} description={description} noindex={noindex}>
-  <PageHeader eyebrow={eyebrow} eyebrowHref={eyebrowHref} titleClass={titleClass} titleLabel={titleLabel}>
+  <PageHeader eyebrow={eyebrow} eyebrowHref={eyebrowHref} titleClass={titleClass} titleLabel={titleLabel} lede={description}>
     <slot name="title" slot="title" />
     <slot name="after" slot="after" />
     <slot name="status" slot="status" />

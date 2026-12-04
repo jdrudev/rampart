@@ -16,7 +16,6 @@ const longDate = (date: Date) => date.toLocaleDateString('en-GB', { day: '2-digi
 ---
 <PageLayout title={`${post.data.title} | Rampart`} description={post.data.description || undefined} eyebrow={siteCopy.posts.backLink} eyebrowHref={`${import.meta.env.BASE_URL}blogs/`} wide>
   <Fragment slot="title">{post.data.title}</Fragment>
-  {post.data.description && <p slot="after" class="lede">{post.data.description}</p>}
   <StatusLine slot="status">
     <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
     {post.data.updated && <><span class="sep">·</span> updated <time datetime={post.data.updated.toISOString()}>{longDate(post.data.updated)}</time></>}
