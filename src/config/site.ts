@@ -23,7 +23,13 @@ export const siteCopy = {
     title: 'Posts',
     /** The posts page lede, and its meta description. */
     introduction: "Everything I've written up: home lab builds, Hack The Box boxes, research notes and side projects. Search it or filter by tag.",
-    titleWords: ['Projects', 'Findings', 'Stuff', ':)', 'Writeups', "@('_')@"],
+    titleWords: [
+      'Projects', 'Findings', 'Stuff', ':)',
+      'Writeups', 'Builds', 'Hacks', "@('_')@",
+      'Notes', 'Exploits', 'Loot', '>_',
+      'Labs', 'Payloads', 'Ideas', 'Musings', '0xDEAD',
+      'Logs', 'Rambles', 'Flags'
+    ],
     searchPlaceholder: 'Search here ...',
     /** Filter readout: "03 / 12 posts". */
     countSeparator: '/',
