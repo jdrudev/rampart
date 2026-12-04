@@ -16,4 +16,8 @@ publish: true
 - [x] Done
 - [ ] Not done
 
+## Typography
+
+It's ~~struck~~ through.
+
 Back to [the welcome note](<Welcome to Rampart.md>).

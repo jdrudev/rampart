@@ -1,9 +1,10 @@
 ---
 // Full-width band with a faint grid, a slow lava-lamp glow and a grid that lights up around the pointer.
-// Everything is placed in pixels from the top, so it looks the same whatever the band's height.
-// The glow's blobs start from the shared clock (--clock-delay, set in BaseLayout), so they carry on
-// where they were when you change page. Each blob's full cycle (twice its duration, as it runs there
-// and back) must divide 86,400s exactly, or pages will disagree about where it is.
+// Heights are pixels from the top, so it looks the same whatever the band's height; sideways
+// positions and blob sizes are in vw. The glow's blobs start from the shared clock (--clock-delay, set
+// in BaseLayout), so they carry on where they were when you change page. Each loop runs one way only,
+// so its animation duration is its full cycle, and that must divide 86,400s exactly, or pages will
+// disagree about where it is.
 ---
 <section class="backdrop">
   <div class="backdrop-bg" aria-hidden="true"><div class="backdrop-glow"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span></div></div>
@@ -51,5 +52,6 @@
   @keyframes lava-c { 12.5% { transform: translate(29.4vw, 240px) scale(1.06); } 25% { transform: translate(33.5vw, 150px) scale(.95, 1.08); } 37.5% { transform: translate(29.4vw, 60px) scale(.94); } 50% { transform: translate(19.5vw, 150px); } 62.5% { transform: translate(9.6vw, 240px) scale(1.06); } 75% { transform: translate(5.5vw, 150px) scale(.95, 1.08); } 87.5% { transform: translate(9.6vw, 60px) scale(.94); } }
   @keyframes lava-d { 25% { transform: translate(41vw, 100px) scale(1.1, .94); } 50% { transform: translate(31vw, 230px) scale(.92, 1.1); } 75% { transform: translate(47vw, 340px) scale(1.15, .95); } }
   @keyframes lava-e { 25% { transform: translate(-3vw, 190px) scale(.95, 1.08); } 50% { transform: translate(-8vw, 280px) scale(1.12, .92); } 75% { transform: translate(-12vw, 200px) scale(.96, 1.05); } }
-  @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+  /* b4's loop starts off the right edge, so at rest it sits at its first stop inside the band instead. */
+  @media (prefers-reduced-motion: reduce) { .blob { animation: none; } .b4 { transform: translate(41vw, 100px); } }
 </style>
