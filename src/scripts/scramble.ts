@@ -25,11 +25,12 @@ function glyph() {
   return span;
 }
 
-export function scrambleTo(el: HTMLElement, next: string, from = el.textContent ?? '', timing: Timing = {}) {
+/** Resolves once the text has settled, or straight away if motion is reduced or a newer scramble takes over. */
+export function scrambleTo(el: HTMLElement, next: string, from = el.textContent ?? '', timing: Timing = {}): Promise<void> {
   const { maxStart = 10, minLength = 8, spread = 14, fromNoise = false } = timing;
   if (reduceMotion.matches) {
     el.textContent = next;
-    return;
+    return Promise.resolve();
   }
   // A newer scramble on the same element cancels this one.
   const token = (running.get(el) ?? 0) + 1;
@@ -40,26 +41,28 @@ export function scrambleTo(el: HTMLElement, next: string, from = el.textContent 
     return { from: from[i] ?? '', to: next[i] ?? '', start, end: start + minLength + pick(spread) };
   });
   let frame = 0;
-  const tick = () => {
-    if (running.get(el) !== token) return;
-    let settled = 0;
-    el.replaceChildren(...steps.map(({ from, to, start, end }) => {
-      if (frame >= end) { settled += 1; return to; }
-      if (to === ' ' && (from === ' ' || fromNoise)) return ' ';
-      if (frame < start && !fromNoise) return from;
-      return glyph();
-    }));
-    frame += 1;
-    if (settled < steps.length) requestAnimationFrame(tick);
-    else el.textContent = next;
-  };
-  tick();
+  return new Promise((resolve) => {
+    const tick = () => {
+      if (running.get(el) !== token) return resolve();
+      let settled = 0;
+      el.replaceChildren(...steps.map(({ from, to, start, end }) => {
+        if (frame >= end) { settled += 1; return to; }
+        if (to === ' ' && (from === ' ' || fromNoise)) return ' ';
+        if (frame < start && !fromNoise) return from;
+        return glyph();
+      }));
+      frame += 1;
+      if (settled < steps.length) requestAnimationFrame(tick);
+      else { el.textContent = next; resolve(); }
+    };
+    tick();
+  });
 }
 
 /** Decode an element's own text out of glyph noise. */
-export function decode(el: HTMLElement) {
+export function decode(el: HTMLElement): Promise<void> {
   const text = el.textContent ?? '';
-  scrambleTo(el, text, text, { maxStart: 18, minLength: 10, spread: 22, fromNoise: true });
+  return scrambleTo(el, text, text, { maxStart: 18, minLength: 10, spread: 22, fromNoise: true });
 }
 
 /** Briefly scramble `target` inside each trigger when it's hovered or focused. */

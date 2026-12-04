@@ -29,7 +29,7 @@ const words = siteCopy.posts.titleWords;
   <p id="empty" class="empty" hidden>{siteCopy.posts.emptySearch}</p>
 </PageLayout>
 <script>
-  import { scrambleOnHover, scrambleTo } from '../../scripts/scramble';
+  import { decode, scrambleOnHover, scrambleTo } from '../../scripts/scramble';
 
   const search = document.querySelector<HTMLInputElement>('#post-search');
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter')];
@@ -73,15 +73,17 @@ const words = siteCopy.posts.titleWords;
     filterPosts();
   }));
 
-  // Heading word: scrambles into the next word every few seconds.
+  // Heading word: decodes on load, then scrambles into the next word every few seconds.
   const scramble = document.querySelector<HTMLElement>('.scramble');
   if (scramble) {
     const words: string[] = JSON.parse(scramble.dataset.words ?? '[]');
     let index = 0;
-    window.setInterval(() => {
-      index = (index + 1) % words.length;
-      scrambleTo(scramble, words[index]);
-    }, 3000);
+    decode(scramble).then(() => {
+      window.setInterval(() => {
+        index = (index + 1) % words.length;
+        scrambleTo(scramble, words[index]);
+      }, 3000);
+    });
   }
 
   scrambleOnHover(rows, '.post-title');
