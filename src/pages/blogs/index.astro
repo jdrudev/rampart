@@ -27,12 +27,16 @@ const wordList = `${siteCopy.posts.titleWords.slice(0, -1).join(', ')} and ${sit
   </section>
 </BaseLayout>
 <script>
+  import { scrambleOnHover, scrambleTo } from '../../scripts/scramble';
+
   const search = document.querySelector<HTMLInputElement>('#post-search');
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter')];
   const rows = [...document.querySelectorAll<HTMLAnchorElement>('.archive-row')];
+  // Read once: a hover scramble briefly fills titles with glyphs.
+  const rowText = new Map(rows.map((row): [HTMLAnchorElement, string] => [row, row.textContent?.toLowerCase() ?? '']));
   const empty = document.querySelector<HTMLElement>('#empty');
   let selected = 'all';
-  function filterPosts() { const query = search?.value.trim().toLowerCase() ?? ''; let visible = 0; rows.forEach((row) => { const text = row.textContent?.toLowerCase() ?? ''; const matches = (!query || text.includes(query)) && (selected === 'all' || row.dataset.tags?.split(',').includes(selected)); row.hidden = !matches; if (matches) visible += 1; }); if (empty) empty.hidden = visible !== 0; }
+  function filterPosts() { const query = search?.value.trim().toLowerCase() ?? ''; let visible = 0; rows.forEach((row) => { const text = rowText.get(row) ?? ''; const matches = (!query || text.includes(query)) && (selected === 'all' || row.dataset.tags?.split(',').includes(selected)); row.hidden = !matches; if (matches) visible += 1; }); if (empty) empty.hidden = visible !== 0; }
   search?.addEventListener('input', filterPosts);
   buttons.forEach((button) => button.addEventListener('click', () => { selected = button.dataset.tag ?? 'all'; buttons.forEach((item) => item.classList.toggle('active', item === button)); filterPosts(); }));
 
@@ -40,52 +44,20 @@ const wordList = `${siteCopy.posts.titleWords.slice(0, -1).join(', ')} and ${sit
   const scramble = document.querySelector<HTMLElement>('.scramble');
   if (scramble) {
     const words: string[] = JSON.parse(scramble.dataset.words ?? '[]');
-    const glyphs = '!<>-_\\/[]{}=+*^?#01';
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let index = 0;
-
-    const scrambleTo = (next: string) => {
-      const from = scramble.textContent ?? '';
-      const steps = Array.from({ length: Math.max(from.length, next.length) }, (_, i) => {
-        const start = Math.floor(Math.random() * 10);
-        return { from: from[i] ?? '', to: next[i] ?? '', start, end: start + 8 + Math.floor(Math.random() * 14) };
-      });
-      let frame = 0;
-      const tick = () => {
-        let settled = 0;
-        scramble.replaceChildren(...steps.map(({ from, to, start, end }) => {
-          if (frame >= end) { settled += 1; return to; }
-          if (frame < start) return from;
-          const glyph = document.createElement('span');
-          glyph.className = `glyph g${1 + Math.floor(Math.random() * 5)}`;
-          glyph.style.transform = `translateY(${((Math.random() - 0.5) * 0.16).toFixed(3)}em)`;
-          glyph.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
-          return glyph;
-        }));
-        frame += 1;
-        if (settled < steps.length) requestAnimationFrame(tick);
-      };
-      tick();
-    };
-
     window.setInterval(() => {
       index = (index + 1) % words.length;
-      if (reduceMotion) scramble.textContent = words[index];
-      else scrambleTo(words[index]);
+      scrambleTo(scramble, words[index]);
     }, 3000);
   }
+
+  scrambleOnHover(rows, 'h2');
 </script>
 <style>
-  .blog-shell { padding: 80px 0 120px; }.blog-shell > h1 { margin: 20px 0 60px; font-size: clamp(3rem, 6.5vw, 6rem); line-height: .98; letter-spacing: -.07em; }.controls { display: flex; justify-content: space-between; gap: 25px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; }.search { display: flex; align-items: center; gap: 10px; min-width: 270px; color: var(--accent); font-size: 1.15rem; }.search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: .72rem var(--mono); }.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }.filter { padding: 6px 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: .6rem var(--mono); text-transform: uppercase; }.filter.active, .filter:hover { border-color: var(--accent); background: var(--accent); color: var(--paper); }.archive-row { display: grid; grid-template-columns: 130px 1fr 35px; gap: 20px; padding: 27px 0; border-bottom: 1px solid var(--line); text-decoration: none; }.archive-row[hidden] { display: none; }.archive-row:hover h2 { color: var(--accent); }.archive-row time { color: var(--muted); font: .66rem var(--mono); text-transform: uppercase; }.archive-row h2 { margin: -4px 0 8px; font-size: 1.45rem; letter-spacing: -.04em; transition: color .2s; }.archive-row p { max-width: 620px; margin: 0 0 15px; color: var(--muted); line-height: 1.55; }.tags { display: flex; gap: 6px; flex-wrap: wrap; }.tags span { color: var(--muted); font: .6rem var(--mono); text-transform: uppercase; }.arrow { color: var(--accent); font-size: 1.25rem; text-align: right; }.empty { padding: 40px 0; color: var(--muted); font: .78rem var(--mono); }
+  .blog-shell { padding: 80px 0 120px; }.blog-shell > h1 { margin: 20px 0 60px; font-size: clamp(3rem, 6.5vw, 6rem); line-height: .98; letter-spacing: -.07em; }.controls { display: flex; justify-content: space-between; gap: 25px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; }.search { display: flex; align-items: center; gap: 10px; min-width: 270px; color: var(--accent); font-size: 1.15rem; }.search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: .72rem var(--mono); }.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }.filter { padding: 6px 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: .6rem var(--mono); text-transform: uppercase; }.filter.active, .filter:hover { border-color: var(--accent); background: var(--accent); color: var(--paper); }.archive-row { display: grid; grid-template-columns: 130px 1fr 35px; gap: 20px; padding: 27px 0; border-bottom: 1px solid var(--line); text-decoration: none; }.archive-row[hidden] { display: none; }.archive-row:hover h2, .archive-row:focus-visible h2 { color: var(--accent); }.archive-row time { color: var(--muted); font: .66rem var(--mono); text-transform: uppercase; }.archive-row h2 { margin: -4px 0 8px; font-size: 1.45rem; letter-spacing: -.04em; transition: color .2s; }.archive-row p { max-width: 620px; margin: 0 0 15px; color: var(--muted); line-height: 1.55; }.tags { display: flex; gap: 6px; flex-wrap: wrap; }.tags span { color: var(--muted); font: .6rem var(--mono); text-transform: uppercase; }.arrow { color: var(--accent); font-size: 1.25rem; text-align: right; }.empty { padding: 40px 0; color: var(--muted); font: .78rem var(--mono); }
   @media (max-width: 700px) { .blog-shell { padding-top: 55px; }.controls { display: block; }.search { margin-bottom: 20px; }.filters { justify-content: flex-start; }.archive-row { grid-template-columns: 1fr 20px; gap: 10px; }.archive-row time { grid-column: 1 / -1; }.archive-row h2 { font-size: 1.4rem; } }
   .word-slot { display: inline-grid; }
   .word-slot > * { grid-area: 1 / 1; white-space: nowrap; }
   .word-ghost { visibility: hidden; }
-  .scramble :global(.glyph) { display: inline-block; }
-  .scramble :global(.g1) { color: var(--ink); }
-  .scramble :global(.g2) { color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
-  .scramble :global(.g3) { color: color-mix(in srgb, var(--ink) 48%, var(--paper)); filter: blur(.4px); }
-  .scramble :global(.g4) { color: color-mix(in srgb, var(--ink) 26%, var(--paper)); filter: blur(.8px); }
-  .scramble :global(.g5) { color: color-mix(in srgb, var(--ink) 70%, var(--accent)); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

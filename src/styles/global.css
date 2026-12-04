@@ -6,3 +6,10 @@
 .section-heading h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.04em; }
 .section-heading a { color: var(--muted); font: .7rem var(--mono); text-decoration: none; text-transform: uppercase; }
 .section-heading a:hover { color: var(--accent); }
+/* Scramble glyphs (src/scripts/scramble.ts) */
+.glyph { display: inline-block; -webkit-text-fill-color: currentColor; }
+.glyph.g1 { color: var(--ink); }
+.glyph.g2 { color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
+.glyph.g3 { color: color-mix(in srgb, var(--ink) 48%, var(--paper)); filter: blur(.4px); }
+.glyph.g4 { color: color-mix(in srgb, var(--ink) 26%, var(--paper)); filter: blur(.8px); }
+.glyph.g5 { color: var(--signal); }

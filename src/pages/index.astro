@@ -3,25 +3,94 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/global.css';
 import { siteCopy } from '../config/site';
+import { tagHue } from '../utils/tag-hue';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const base = import.meta.env.BASE_URL;
+const topics = new Set(posts.flatMap((post) => post.data.tags)).size;
+const lastUpdate = posts.map((post) => post.data.updated ?? post.data.date).sort((a, b) => b.valueOf() - a.valueOf())[0];
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const formatDate = (date: Date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 ---
 <BaseLayout>
-  <section class="hero shell">
-    <p class="eyebrow">{siteCopy.home.eyebrow}</p>
-    <h1>{siteCopy.home.title}</h1>
-    <p class="lede">{siteCopy.home.introduction}</p>
-    <a class="button-link" href={`${base}blogs/`}>{siteCopy.home.browsePosts} <span aria-hidden="true">↗</span></a>
+  <section class="hero-wrap">
+    <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div></div>
+    <div class="hero shell">
+      <p class="eyebrow">{siteCopy.home.eyebrow}</p>
+      <h1 class="hero-title" aria-label={siteCopy.home.title}>{siteCopy.home.title}</h1>
+      <p class="lede">{siteCopy.home.introduction}</p>
+      <p class="status">
+        <span class="prompt">~$</span> {plural(posts.length, 'post')} <span class="sep">·</span> {plural(topics, 'topic')}
+        {lastUpdate && <><span class="sep">·</span> updated <time class="relative" datetime={lastUpdate.toISOString()}>{formatDate(lastUpdate)}</time></>}
+      </p>
+      <a class="button-link" href={`${base}blogs/`}>{siteCopy.home.browsePosts} <span aria-hidden="true">↗</span></a>
+    </div>
   </section>
   <section class="notes shell">
     <div class="section-heading"><h2>{siteCopy.home.recentPosts}</h2><a href={`${base}blogs/`}>{siteCopy.home.allPosts} →</a></div>
     <div class="post-list">
-      {posts.slice(0, 3).map((post) => <a class="post-row" href={`${base}blog/${post.id}/`}><time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</time><h3>{post.data.title}</h3><span>↗</span></a>)}
+      {posts.slice(0, 3).map((post) => (
+        <a class="post-row" href={`${base}blog/${post.id}/`}>
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <div class="post-main">
+            <h3>{post.data.title}</h3>
+            {post.data.tags.length > 0 && <div class="chips">{post.data.tags.map((tag) => <span style={`--hue: ${tagHue(tag)}`}>{tag}</span>)}</div>}
+          </div>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
     </div>
   </section>
 </BaseLayout>
+<script>
+  import { decode, scrambleOnHover } from '../scripts/scramble';
+
+  const title = document.querySelector<HTMLElement>('.hero-title');
+  if (title) decode(title);
+  scrambleOnHover(document.querySelectorAll<HTMLElement>('.post-row'), 'h3');
+
+  // "updated 04 Dec 2026" becomes "updated 3d ago".
+  const relative = document.querySelector<HTMLTimeElement>('time.relative');
+  if (relative) {
+    const days = Math.floor((Date.now() - new Date(relative.dateTime).valueOf()) / 86_400_000);
+    if (days >= 0 && days < 60) relative.textContent = days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days}d ago`;
+  }
+
+  // The grid lights up around the pointer.
+  const wrap = document.querySelector<HTMLElement>('.hero-wrap');
+  if (wrap && window.matchMedia('(hover: hover)').matches) {
+    wrap.addEventListener('pointermove', (event) => {
+      const box = wrap.getBoundingClientRect();
+      wrap.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      wrap.style.setProperty('--my', `${event.clientY - box.top}px`);
+    });
+    wrap.addEventListener('pointerleave', () => { wrap.style.removeProperty('--mx'); wrap.style.removeProperty('--my'); });
+  }
+</script>
 <style>
-  .hero { min-height: 430px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border-bottom: 1px solid var(--line); }.hero h1 { margin: 18px 0 14px; font-size: clamp(3.8rem, 9vw, 6.5rem); line-height: .9; letter-spacing: -.09em; }.lede { max-width: 450px; margin: 0 0 26px; color: var(--muted); font-size: 1rem; line-height: 1.6; }.notes { padding-top: 70px; }.post-row { display: grid; grid-template-columns: 110px 1fr 25px; align-items: center; gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--line); text-decoration: none; }.post-row:hover h3 { color: var(--accent); }.post-row time { color: var(--muted); font: .63rem var(--mono); text-transform: uppercase; }.post-row h3 { margin: 0; font-size: 1.08rem; letter-spacing: -.03em; transition: color .2s; }.post-row span { color: var(--accent); font-size: 1rem; text-align: right; }
+  .hero-wrap { position: relative; isolation: isolate; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .hero-bg::before, .hero-bg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 44px 44px; background-position: center top; }
+  .hero-bg::before { --grid-line: color-mix(in srgb, var(--line) 70%, transparent); mask-image: radial-gradient(ellipse 75% 85% at 55% 35%, #000 25%, transparent 75%); }
+  .hero-bg::after { --grid-line: color-mix(in srgb, var(--signal) 45%, transparent); mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent); }
+  .hero-glow { position: absolute; top: -20%; right: -10%; width: min(720px, 90vw); aspect-ratio: 1; background: radial-gradient(circle at 40% 45%, color-mix(in srgb, var(--signal) 22%, transparent), transparent 55%), radial-gradient(circle at 65% 60%, color-mix(in srgb, var(--violet) 20%, transparent), transparent 55%); filter: blur(40px); animation: drift 18s ease-in-out infinite alternate; }
+  .hero { min-height: 430px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border-bottom: 1px solid var(--line); }
+  .hero h1 { margin: 18px 0 4px; padding: 0 .12em .14em 0; font-size: clamp(3.8rem, 9vw, 6.5rem); line-height: .9; letter-spacing: -.09em; background: linear-gradient(100deg, var(--deep) 0%, var(--accent) 30%, var(--signal) 60%, var(--violet) 85%, var(--accent) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 14s ease-in-out infinite alternate; }
+  .lede { max-width: 450px; margin: 0 0 18px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+  .status { margin: 0 0 26px; color: var(--muted); font: .68rem var(--mono); letter-spacing: .02em; }
+  .status .prompt { color: var(--signal); }
+  .status .sep { color: var(--line); }
+  .status time { color: var(--ink); }
+  .notes { padding-top: 70px; }
+  .post-row { display: grid; grid-template-columns: 110px 1fr 25px; align-items: center; gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .post-row:hover h3, .post-row:focus-visible h3 { color: var(--accent); }
+  .post-row time { color: var(--muted); font: .63rem var(--mono); text-transform: uppercase; }
+  .post-row h3 { margin: 0; font-size: 1.08rem; letter-spacing: -.03em; transition: color .2s; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips span { padding: 2px 6px; border: 1px solid hsl(var(--hue) 70% 65% / .35); background: hsl(var(--hue) 70% 60% / .08); color: hsl(var(--hue) 75% 75%); font: .58rem var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+  .post-row .arrow { color: var(--accent); font-size: 1rem; text-align: right; }
+  @keyframes shimmer { to { background-position: 100% 0; } }
+  @keyframes drift { to { transform: translate(-12%, 10%) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .hero h1, .hero-glow { animation: none; } }
   @media (max-width: 500px) { .shell { width: calc(100% - 32px); }.hero { min-height: 390px; }.hero h1 { font-size: 4.5rem; }.post-row { grid-template-columns: 82px 1fr 18px; gap: 10px; }.post-row h3 { font-size: 1rem; } }
 </style>
