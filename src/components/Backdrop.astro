@@ -6,52 +6,246 @@
 // so its animation duration is its full cycle, and that must divide 86,400s exactly, or pages will
 // disagree about where it is.
 ---
+
 <section class="backdrop">
-  <div class="backdrop-bg" aria-hidden="true"><div class="backdrop-glow"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span></div></div>
+  <div class="backdrop-bg" aria-hidden="true">
+    <div class="backdrop-glow">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="blob b4"></span>
+      <span class="blob b5"></span>
+    </div>
+  </div>
   <slot />
 </section>
 <script>
-  if (window.matchMedia('(hover: hover)').matches) {
-    document.querySelectorAll<HTMLElement>('.backdrop').forEach((band) => {
-      band.addEventListener('pointermove', (event) => {
+  if (window.matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll<HTMLElement>(".backdrop").forEach((band) => {
+      band.addEventListener("pointermove", (event) => {
         const box = band.getBoundingClientRect();
-        band.style.setProperty('--mx', `${event.clientX - box.left}px`);
-        band.style.setProperty('--my', `${event.clientY - box.top}px`);
+        band.style.setProperty("--mx", `${event.clientX - box.left}px`);
+        band.style.setProperty("--my", `${event.clientY - box.top}px`);
       });
-      band.addEventListener('pointerleave', () => { band.style.removeProperty('--mx'); band.style.removeProperty('--my'); });
+      band.addEventListener("pointerleave", () => {
+        band.style.removeProperty("--mx");
+        band.style.removeProperty("--my");
+      });
     });
   }
 </script>
 <style>
-  .backdrop { position: relative; isolation: isolate; overflow: hidden; }
-  .backdrop-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent); }
-  .backdrop-bg::before, .backdrop-bg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 44px 44px; background-position: center top; }
-  .backdrop-bg::before { --grid-line: color-mix(in srgb, var(--line) 70%, transparent); mask-image: radial-gradient(ellipse 900px 460px at 55% 150px, #000 25%, transparent 75%); }
-  .backdrop-bg::after { --grid-line: color-mix(in srgb, var(--signal) 45%, transparent); mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent); }
+  .backdrop {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .backdrop-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 120px),
+      transparent
+    );
+  }
+  .backdrop-bg::before,
+  .backdrop-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: center top;
+  }
+  .backdrop-bg::before {
+    --grid-line: color-mix(in srgb, var(--line) 70%, transparent);
+    mask-image: radial-gradient(
+      ellipse 900px 460px at 55% 150px,
+      #000 25%,
+      transparent 75%
+    );
+  }
+  .backdrop-bg::after {
+    --grid-line: color-mix(in srgb, var(--signal) 45%, transparent);
+    mask-image: radial-gradient(
+      160px circle at var(--mx, -999px) var(--my, -999px),
+      #000,
+      transparent
+    );
+  }
   /* The glow covers the right half of the band (and runs past its right edge), so the blobs roam about
      halfway across. Sideways paths and blob sizes are in vw, so they scale with the screen; heights
      are pixels from the top, so it looks the same on every page. */
-  .backdrop-glow { position: absolute; top: -140px; left: 45%; right: -10%; height: 640px; filter: blur(40px); }
-  .blob { position: absolute; top: 0; left: 0; aspect-ratio: 1; border-radius: 50%; will-change: transform; }
+  .backdrop-glow {
+    position: absolute;
+    top: -140px;
+    left: 45%;
+    right: -10%;
+    height: 640px;
+    filter: blur(40px);
+  }
+  .blob {
+    position: absolute;
+    top: 0;
+    left: 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    will-change: transform;
+  }
   /* Each blob starts somewhere different and runs its own closed loop, always forward (no back-and-forth),
      squashing and stretching a little as it goes. Its own transform is the start of the loop, which is
-     also where it rests under reduced motion. Loops of 120s, 90s, 108s, 128s and 72s each divide 86,400s
-     and don't line up with each other, so the pattern only repeats every 4.8 hours. */
+     also where it rests under reduced motion. Loops of 48s, 36s, 45s, 54s and 30s each divide 86,400s
+     and don't line up with each other, so the pattern only repeats every 36 minutes. */
   /* b1: rises from bottom right to the top, spreads, then sinks down the far side. */
-  .b1 { transform: translate(38vw, 310px); width: min(420px, 50vw); background: radial-gradient(circle, color-mix(in srgb, var(--signal) 24%, transparent), transparent 65%); animation: lava-a 120s var(--clock-delay) ease-in-out infinite; }
+  .b1 {
+    transform: translate(38vw, 310px);
+    width: min(420px, 50vw);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--signal) 24%, transparent),
+      transparent 65%
+    );
+    animation: lava-a 48s var(--clock-delay) ease-in-out infinite;
+  }
   /* b2: a loose circle in the middle. */
-  .b2 { transform: translate(34vw, 140px); width: min(380px, 46vw); background: radial-gradient(circle, color-mix(in srgb, var(--violet) 22%, transparent), transparent 65%); animation: lava-b 90s var(--clock-delay) linear infinite; }
+  .b2 {
+    transform: translate(34vw, 140px);
+    width: min(380px, 46vw);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--violet) 22%, transparent),
+      transparent 65%
+    );
+    animation: lava-b 36s var(--clock-delay) linear infinite;
+  }
   /* b3: a figure of eight. */
-  .b3 { transform: translate(19.5vw, 150px); width: min(300px, 40vw); background: radial-gradient(circle, color-mix(in srgb, var(--signal) 18%, transparent), transparent 65%); animation: lava-c 108s var(--clock-delay) linear infinite; }
+  .b3 {
+    transform: translate(19.5vw, 150px);
+    width: min(300px, 40vw);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--signal) 18%, transparent),
+      transparent 65%
+    );
+    animation: lava-c 45s var(--clock-delay) linear infinite;
+  }
   /* b4: starts off the right edge, drifts in and down, then out again. */
-  .b4 { transform: translate(61vw, 50px); width: min(260px, 34vw); background: radial-gradient(circle, color-mix(in srgb, var(--violet) 20%, transparent), transparent 65%); animation: lava-d 128s var(--clock-delay) ease-in-out infinite; }
+  .b4 {
+    transform: translate(61vw, 50px);
+    width: min(260px, 34vw);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--violet) 20%, transparent),
+      transparent 65%
+    );
+    animation: lava-d 54s var(--clock-delay) ease-in-out infinite;
+  }
   /* b5: a short bob at the left reach, so something always moves near the text. */
-  .b5 { transform: translate(-6vw, 120px); width: min(280px, 36vw); background: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, var(--signal), var(--violet)) 20%, transparent), transparent 65%); animation: lava-e 72s var(--clock-delay) ease-in-out infinite; }
-  @keyframes lava-a { 25% { transform: translate(36vw, 120px) scale(.94, 1.08); } 50% { transform: translate(26vw, -40px) scale(1.2, .9); } 75% { transform: translate(14vw, 170px) scale(.95, 1.08); } }
-  @keyframes lava-b { 12.5% { transform: translate(30.5vw, 218px) scale(1.04, .97); } 25% { transform: translate(22vw, 250px) scale(1.1, .92); } 37.5% { transform: translate(13.5vw, 218px) scale(1.04, .97); } 50% { transform: translate(10vw, 140px); } 62.5% { transform: translate(13.5vw, 62px) scale(.97, 1.04); } 75% { transform: translate(22vw, 30px) scale(.92, 1.1); } 87.5% { transform: translate(30.5vw, 62px) scale(.97, 1.04); } }
-  @keyframes lava-c { 12.5% { transform: translate(29.4vw, 240px) scale(1.06); } 25% { transform: translate(33.5vw, 150px) scale(.95, 1.08); } 37.5% { transform: translate(29.4vw, 60px) scale(.94); } 50% { transform: translate(19.5vw, 150px); } 62.5% { transform: translate(9.6vw, 240px) scale(1.06); } 75% { transform: translate(5.5vw, 150px) scale(.95, 1.08); } 87.5% { transform: translate(9.6vw, 60px) scale(.94); } }
-  @keyframes lava-d { 25% { transform: translate(41vw, 100px) scale(1.1, .94); } 50% { transform: translate(31vw, 230px) scale(.92, 1.1); } 75% { transform: translate(47vw, 340px) scale(1.15, .95); } }
-  @keyframes lava-e { 25% { transform: translate(-3vw, 190px) scale(.95, 1.08); } 50% { transform: translate(-8vw, 280px) scale(1.12, .92); } 75% { transform: translate(-12vw, 200px) scale(.96, 1.05); } }
+  .b5 {
+    transform: translate(-6vw, 120px);
+    width: min(280px, 36vw);
+    background: radial-gradient(
+      circle,
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--signal), var(--violet)) 20%,
+        transparent
+      ),
+      transparent 65%
+    );
+    animation: lava-e 30s var(--clock-delay) ease-in-out infinite;
+  }
+  @keyframes lava-a {
+    25% {
+      transform: translate(36vw, 120px) scale(0.94, 1.08);
+    }
+    50% {
+      transform: translate(26vw, -40px) scale(1.2, 0.9);
+    }
+    75% {
+      transform: translate(14vw, 170px) scale(0.95, 1.08);
+    }
+  }
+  @keyframes lava-b {
+    12.5% {
+      transform: translate(30.5vw, 218px) scale(1.04, 0.97);
+    }
+    25% {
+      transform: translate(22vw, 250px) scale(1.1, 0.92);
+    }
+    37.5% {
+      transform: translate(13.5vw, 218px) scale(1.04, 0.97);
+    }
+    50% {
+      transform: translate(10vw, 140px);
+    }
+    62.5% {
+      transform: translate(13.5vw, 62px) scale(0.97, 1.04);
+    }
+    75% {
+      transform: translate(22vw, 30px) scale(0.92, 1.1);
+    }
+    87.5% {
+      transform: translate(30.5vw, 62px) scale(0.97, 1.04);
+    }
+  }
+  @keyframes lava-c {
+    12.5% {
+      transform: translate(29.4vw, 240px) scale(1.06);
+    }
+    25% {
+      transform: translate(33.5vw, 150px) scale(0.95, 1.08);
+    }
+    37.5% {
+      transform: translate(29.4vw, 60px) scale(0.94);
+    }
+    50% {
+      transform: translate(19.5vw, 150px);
+    }
+    62.5% {
+      transform: translate(9.6vw, 240px) scale(1.06);
+    }
+    75% {
+      transform: translate(5.5vw, 150px) scale(0.95, 1.08);
+    }
+    87.5% {
+      transform: translate(9.6vw, 60px) scale(0.94);
+    }
+  }
+  @keyframes lava-d {
+    25% {
+      transform: translate(41vw, 100px) scale(1.1, 0.94);
+    }
+    50% {
+      transform: translate(31vw, 230px) scale(0.92, 1.1);
+    }
+    75% {
+      transform: translate(47vw, 340px) scale(1.15, 0.95);
+    }
+  }
+  @keyframes lava-e {
+    25% {
+      transform: translate(-3vw, 190px) scale(0.95, 1.08);
+    }
+    50% {
+      transform: translate(-8vw, 280px) scale(1.12, 0.92);
+    }
+    75% {
+      transform: translate(-12vw, 200px) scale(0.96, 1.05);
+    }
+  }
   /* b4's loop starts off the right edge, so at rest it sits at its first stop inside the band instead. */
-  @media (prefers-reduced-motion: reduce) { .blob { animation: none; } .b4 { transform: translate(41vw, 100px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .blob {
+      animation: none;
+    }
+    .b4 {
+      transform: translate(41vw, 100px);
+    }
+  }
 </style>
