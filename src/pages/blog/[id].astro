@@ -14,7 +14,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const longDate = (date: Date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
 ---
-<PageLayout title={`${post.data.title} | Rampart`} description={post.data.description || undefined} eyebrow={siteCopy.posts.backLink} eyebrowHref={`${import.meta.env.BASE_URL}blogs/`} wide>
+<PageLayout title={`${post.data.title} | Rampart`} description={post.data.description || undefined} eyebrow={siteCopy.posts.backLink} eyebrowHref={`${import.meta.env.BASE_URL}blogs/`} noindex={post.data.unlisted} wide>
   <Fragment slot="title">{post.data.title}</Fragment>
   <StatusLine slot="status">
     <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>

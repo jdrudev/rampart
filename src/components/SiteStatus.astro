@@ -1,11 +1,11 @@
 ---
 // "~$ 12 posts · 4 topics · updated 3d ago". Reads the posts itself, so every page that
 // uses it shows exactly the same line.
-import { getCollection } from 'astro:content';
 import StatusLine from './StatusLine.astro';
 import { formatDate, plural } from '../utils/format';
+import { listedPosts } from '../utils/posts';
 
-const posts = await getCollection('blog');
+const posts = await listedPosts();
 const topics = new Set(posts.flatMap((post) => post.data.tags)).size;
 const lastUpdate = posts.map((post) => post.data.updated ?? post.data.date).sort((a, b) => b.valueOf() - a.valueOf())[0];
 ---

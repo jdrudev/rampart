@@ -1,13 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
 import PageLayout from '../../components/PageLayout.astro';
 import SiteStatus from '../../components/SiteStatus.astro';
 import PostRow from '../../components/PostRow.astro';
 import { siteCopy } from '../../config/site';
 import { tagHue } from '../../utils/tag-hue';
 import { plural } from '../../utils/format';
+import { listedPosts } from '../../utils/posts';
 
-const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await listedPosts();
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
 const words = siteCopy.posts.titleWords;
 ---

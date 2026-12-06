@@ -1,11 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import PageLayout from '../components/PageLayout.astro';
 import SiteStatus from '../components/SiteStatus.astro';
 import PostRow from '../components/PostRow.astro';
 import { siteCopy } from '../config/site';
+import { listedPosts } from '../utils/posts';
 
-const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await listedPosts();
 const base = import.meta.env.BASE_URL;
 ---
 <PageLayout description={siteCopy.home.introduction} titleClass="gradient-text hero-title" titleLabel={siteCopy.home.title}>

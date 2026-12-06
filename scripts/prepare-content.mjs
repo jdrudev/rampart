@@ -1,6 +1,7 @@
 // Copies published notes from the Obsidian vault's public folder into content/blog for the Astro build.
 // A note is published only when it sits in the source folder and has `publish: true` in its frontmatter.
 // Any problem stops the build before content/blog is touched. Error messages name only published notes.
+// Notes with `unlisted: true` are built but left out of listings, and their URLs are kept out of the logs.
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,9 +96,11 @@ export function prepareContent(source, out) {
     if (/\{\{.*?\}\}/.test(parts.frontmatter)) {
       problems.push(`${name}: frontmatter still has a template placeholder like {{title}}; use Templates: Insert template instead of copying the template file`);
     }
+    const unlisted = field(parts.frontmatter, 'unlisted')?.toLowerCase();
+    if (unlisted !== undefined && unlisted !== 'true' && unlisted !== 'false') problems.push(`${name}: 'unlisted' must be true or false`);
     const slug = slugify(field(parts.frontmatter, 'slug') || basename(file, extname(file)));
     if (!slug) problems.push(`${name}: cannot build a URL from the filename; add a 'slug' field`);
-    notes.push({ file, name, slug, ...parts });
+    notes.push({ file, name, slug, unlisted: unlisted === 'true', ...parts });
   }
   if (notes.length === 0) problems.push('No published notes found (each needs publish: true). Refusing to build an empty site.');
 
@@ -110,6 +113,7 @@ export function prepareContent(source, out) {
   const noteFiles = notes.map((note) => note.file);
   const imageFiles = files.filter((path) => IMAGE_EXTENSIONS.has(extname(path).toLowerCase()));
   const slugOf = new Map(notes.map((note) => [note.file, note.slug]));
+  const unlistedFiles = new Set(notes.filter((note) => note.unlisted).map((note) => note.file));
 
   // Obsidian writes paths relative to the note, relative to the vault root, or as a bare filename.
   const find = (note, target, candidates) => {
@@ -155,6 +159,10 @@ export function prepareContent(source, out) {
             report(line, 'links to a note that is not published');
             return whole;
           }
+          if (unlistedFiles.has(target) && !note.unlisted) {
+            report(line, 'links to an unlisted note, which would make it findable');
+            return whole;
+          }
           return `[${text}](/blog/${slugOf.get(target)}/${anchor}${title})`;
         }
 
@@ -180,7 +188,11 @@ export function prepareContent(source, out) {
       });
     });
 
-    const frontmatter = note.frontmatter.replace(/^slug:.*(\n|$)/m, '');
+    // Optional fields left empty, as in the post template, would reach Astro as null: an empty
+    // `updated:` becomes 1 January 1970. Drop them, unless a YAML block follows on the next lines.
+    const frontmatter = note.frontmatter
+      .replace(/^slug:.*(\n|$)/m, '')
+      .replace(/^(?:updated|description|tags):[ \t]*(?:""|'')?[ \t]*(?:\n(?![ \t-])|(?![\s\S]))/gm, '');
     outputs.push([join(outDir, `${note.slug}.md`), `---\n${frontmatter}\n---\n${body}`]);
   }
 
@@ -193,7 +205,7 @@ export function prepareContent(source, out) {
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(from, to);
   }
-  return { published: notes.map((note) => note.slug), skipped };
+  return { published: notes.map((note) => note.slug), unlisted: notes.filter((note) => note.unlisted).map((note) => note.slug), skipped };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -207,9 +219,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const summary = (text) => process.env.GITHUB_STEP_SUMMARY && appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
   try {
     const result = prepareContent(source, fileURLToPath(new URL('../content/blog', import.meta.url)));
-    console.log(`Published ${result.published.length} notes: ${result.published.join(', ')}`);
+    // The repo's Actions logs are public, so unlisted notes are counted but never named.
+    const listed = result.published.filter((slug) => !result.unlisted.includes(slug));
+    const hidden = result.unlisted.length ? ` (+${result.unlisted.length} unlisted)` : '';
+    console.log(`Published ${listed.length} notes${hidden}: ${listed.join(', ')}`);
     if (result.skipped) console.log(`Skipped ${result.skipped} notes without publish: true.`);
-    summary(`### Published ${result.published.length} notes\n\n${result.published.map((slug) => `- /blog/${slug}/`).join('\n')}`);
+    summary(`### Published ${listed.length} notes${hidden}\n\n${listed.map((slug) => `- /blog/${slug}/`).join('\n')}`);
   } catch (error) {
     if (!(error instanceof ContentError)) throw error;
     console.error(`Content check failed:\n${error.problems.map((problem) => `  - ${problem}`).join('\n')}`);

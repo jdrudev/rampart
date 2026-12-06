@@ -9,7 +9,9 @@ const blog = defineCollection({
     description: z.string().default(''),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    tags: z.array(z.string()).default([])
+    tags: z.array(z.string()).default([]),
+    // Built at its URL but left out of every listing (see utils/posts.ts) and kept out of search engines.
+    unlisted: z.boolean().default(false)
   })
 });
 

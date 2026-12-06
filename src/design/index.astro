@@ -1,13 +1,13 @@
 ---
 // Private style page at /design/. Only built when RAMPART_DESIGN=1 (the test container); see astro.config.mjs.
 // Tokens are read from global.css itself and components are the real ones, so this page can't go stale.
-import { getCollection } from 'astro:content';
 import PageLayout from '../components/PageLayout.astro';
 import StatusLine from '../components/StatusLine.astro';
 import SiteStatus from '../components/SiteStatus.astro';
 import TagChips from '../components/TagChips.astro';
 import PostRow from '../components/PostRow.astro';
 import css from '../styles/global.css?raw';
+import { listedPosts } from '../utils/posts';
 
 interface Token { name: string; value: string; note: string }
 
@@ -21,7 +21,7 @@ const fonts = tokens.filter((token) => token.name === 'serif' || token.name === 
 const layout = tokens.filter((token) => !colours.includes(token) && !fonts.includes(token));
 
 const components = Object.keys(import.meta.glob('../components/*.astro')).length;
-const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await listedPosts();
 const sampleTags = [...new Set(['homelab', 'htb', 'research', 'linux', 'networking', 'writeup', ...posts.flatMap((post) => post.data.tags)])];
 ---
 <PageLayout title="Design | Rampart" description="Every token and component, rendered from the real code. Built only in the test container, never deployed." eyebrow="Design system / private" titleClass="gradient-text" noindex>

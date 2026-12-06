@@ -36,7 +36,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run content -- vault/public
-      - run: npm run build
+      # Astro lists every page it builds, unlisted posts included, and this repo's logs are public.
+      # Keep its output only when the build fails.
+      - run: npm run build > build.log 2>&1 || { cat build.log; exit 1; }
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

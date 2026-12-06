@@ -102,3 +102,37 @@ test('unfilled template placeholders and bad dates fail', () => {
   assert.match(problems, /Copied template\.md: frontmatter still has a template placeholder/);
   assert.match(problems, /Bad update\.md: 'updated' must be a date/);
 });
+
+test('empty optional fields are dropped, but not ones with a block value', () => {
+  const { source, out } = vault({
+    'Empty.md': published('Empty', 'Body\n', { updated: '', description: '""', slug: '', tags: '' }),
+    'Block.md': published('Block', 'Body\n', { tags: '\n  - one\n  - two' })
+  });
+  prepareContent(source, out);
+  const empty = readFileSync(join(out, 'empty.md'), 'utf8');
+  assert.doesNotMatch(empty, /^(updated|description|slug|tags):/m);
+  assert.match(empty, /^title: Empty$/m);
+  assert.match(readFileSync(join(out, 'block.md'), 'utf8'), /^tags:[ \t]*\n {2}- one\n {2}- two$/m);
+});
+
+test('unlisted notes are published and reported separately', () => {
+  const { source, out } = vault({
+    'Listed.md': published('Listed'),
+    'Hidden.md': published('Hidden', 'Back to [listed](Listed.md).\n', { unlisted: 'true', slug: 'k7q2' }),
+    'Explicit.md': published('Explicit', '', { unlisted: 'false' })
+  });
+  const result = prepareContent(source, out);
+  assert.deepEqual(result.published.sort(), ['explicit', 'k7q2', 'listed']);
+  assert.deepEqual(result.unlisted, ['k7q2']);
+  assert.match(readFileSync(join(out, 'k7q2.md'), 'utf8'), /^unlisted: true$/m);
+});
+
+test('a bad unlisted value, or a listed note linking to an unlisted one, fails', () => {
+  const problems = failures({
+    'A.md': published('A', '[hidden](Hidden.md)\n'),
+    'Hidden.md': published('Hidden', '', { unlisted: 'true' }),
+    'B.md': published('B', '', { unlisted: 'yes' })
+  });
+  assert.match(problems, /A\.md:6: links to an unlisted note/);
+  assert.match(problems, /B\.md: 'unlisted' must be true or false/);
+});
